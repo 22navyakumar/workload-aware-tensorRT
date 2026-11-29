@@ -50,7 +50,7 @@ def summarize(folder, config_ids):
             if capture[key] != timing[key]:
                 raise ValueError(f"{case}: captures disagree on {key}")
         events = json.loads((case / "inference.pt.trace.json").read_text())["traceEvents"]
-        markers = [e.get("name") for e in events if e.get("ph") == "X"
+        markers = [e.get("name") for e in events if e.get("cat") == "user_annotation" and e.get("ph") == "X"
                    and e.get("name", "").startswith("e3/inference/")]
         expected = [f"e3/inference/{i}" for i in range(capture["iterations"])]
         if len(markers) != len(expected) or set(markers) != set(expected):
