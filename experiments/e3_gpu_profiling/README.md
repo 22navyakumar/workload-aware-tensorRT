@@ -2,7 +2,7 @@
 
 E3 asks what happens on the GPU when parts of DistilBERT run in PyTorch between TensorRT engines. The first comparison sends the same 128-token request through two builds. The default build lets TensorRT choose what to compile. The second makes PyTorch run GELU, an activation used in every transformer layer. Everything else in the compiler configuration stays fixed.
 
-The [experiment plan](PLAN.md) defines the comparison. The [run log](LOG.md) records progress.
+The first NYU run measured **0.583 ms** for default TensorRT and **1.808 ms** with GELU in PyTorch. The [results and GPU timeline](../../results/e3_gpu_profiling/README.md) explain where the longer run spends its time. See the [experiment plan](PLAN.md) and [run log](LOG.md).
 
 ## Run on the class A100
 
@@ -44,3 +44,12 @@ python3 -m experiments.e3_gpu_profiling.summarize "$run" trt_default gelu_mbs5
 ```
 
 Set `run` to the result directory printed by Slurm. Git tracks the compact tables and metadata. The raw traces and SQLite databases stay in the run directory.
+
+To reproduce the per-request CPU launch analysis and the GPU timeline from those same files, run the following from the repo root. The figure uses Matplotlib.
+
+```bash
+for cfg in trt_default gelu_mbs5; do
+    sqlite3 -header -csv "$run/$cfg/inference.sqlite" < experiments/e3_gpu_profiling/dispatch.sql > "$run/$cfg/dispatch.csv"
+done
+python3 -m experiments.e3_gpu_profiling.timeline "$run" "$run/timeline.png"
+```

@@ -1,0 +1,39 @@
+{
+  "config_id": "trt_default",
+  "scenario": "natural",
+  "settings": {
+    "min_block_size": 5
+  },
+  "cudagraphs": false,
+  "model": "distilbert-base-uncased",
+  "precision": "torch.float16",
+  "batch": 1,
+  "seq_len": 128,
+  "seed": 0,
+  "iterations": 10,
+  "warmup_iters": 20,
+  "settle_s": 2.0,
+  "tool": "nsys",
+  "partition": {
+    "n_trt_blocks": 1,
+    "n_torch_blocks": 0,
+    "blocks": [
+      {
+        "name": "_run_on_acc_0",
+        "kind": "trt",
+        "n_ops": null,
+        "ops": null
+      }
+    ]
+  },
+  "max_abs_diff": 0.00390625,
+  "cos_sim": 0.9999976754188538,
+  "host": "b-19-120",
+  "job_id": "47172",
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "torch_tensorrt": "2.14.0",
+  "tensorrt": "11.1.0.106",
+  "transformers": "5.22.2"
+}

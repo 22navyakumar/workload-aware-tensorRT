@@ -1,0 +1,34 @@
+Processing [/scratch/dsl418/trt/e3-gpu-profiling/results/e3_gpu_profiling/job-47172-b1-s128-uryyfd/trt_default/inference.sqlite] with [/scratch/dsl418/trt/e3-nsight/opt/nvidia/nsight-systems-cli/2026.6.1/target-linux-x64/reports/cuda_api_sum.py]... 
+
+ ** CUDA API Summary (cuda_api_sum):
+
+ Time (%)  Total Time (ns)  Num Calls  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)            Name          
+ --------  ---------------  ---------  --------  --------  --------  --------  -----------  ------------------------
+     56.6          2274469        440    5169.2    4379.0      3782     75491       4190.9  cuLaunchKernel          
+     29.8          1197281        240    4988.7    4616.5      3903     34308       2342.1  cuLaunchKernelEx        
+      6.3           254807         10   25480.7   19967.5     18659     71698      16314.6  cudaDeviceSynchronize   
+      2.4            97566         20    4878.3    4443.0      2815     20924       3894.7  cudaEventRecordWithFlags
+      1.6            64343         20    3217.2    2894.0      2505      7402       1094.5  cudaStreamWaitEvent     
+      1.5            61475         20    3073.8    2459.0      1692     14615       2783.4  cudaEventCreateWithFlags
+      1.0            40127         50     802.5     819.0       371      3839        584.7  cudaStreamIsCapturing   
+      0.7            28894         20    1444.7    1330.5      1161      2728        380.3  cudaEventDestroy        
+
+Processing [/scratch/dsl418/trt/e3-gpu-profiling/results/e3_gpu_profiling/job-47172-b1-s128-uryyfd/trt_default/inference.sqlite] with [/scratch/dsl418/trt/e3-nsight/opt/nvidia/nsight-systems-cli/2026.6.1/target-linux-x64/reports/cuda_gpu_kern_sum.py]... 
+
+ ** CUDA GPU Kernel Summary (cuda_gpu_kern_sum):
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  --------  --------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+     20.6           792128         60   13202.1   13184.0     12960     13440        107.4  sm80_xmma_gemm_f16f16_f16f32_f32_nn_n_tilesize32x32x64_stage6_warpsize2x2x1_tensor16x8x16_execute_k…
+     16.7           640672         60   10677.9   10688.0     10496     10912         94.0  sm80_xmma_gemm_f16f16_f16f16_f16_nn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x16_fused     
+     14.7           566208         60    9436.8    9440.0      9184      9824        105.5  sm80_xmma_gemm_f16f16_f16f16_f16_nn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x16_execute_k…
+     11.3           432448        120    3603.7    3616.0      3520      3680         44.5  __myl_AddCastMeanSubMulMeanAddSqrtDivMulCastMulAdd_0x65cdbf7281841e80aa6ad05ce1465105               
+     10.9           419552         60    6992.5    6976.0      6816      7168         75.3  sm80_xmma_gemm_f16f16_f16f32_f32_tn_n_tilesize32x32x64_stage6_warpsize2x2x1_tensor16x8x16_execute_k…
+      8.4           322016         60    5366.9    5376.0      5312      5472         34.9  _gemm_mha_v2_0x1d2ccdac7d87c123ffb306888dfb1611                                                     
+      3.7           140512         60    2341.9    2336.0      2304      2368         16.1  __myl_MoveReshTran_0xf7611cf47133954ec6beb7bbe6b02859                                               
+      3.6           139648         60    2327.5    2336.0      2304      2368         16.5  __myl_TranMulReshMove_0x7c9b72b882fe3741dfe525cab3de6813                                            
+      3.6           139488         60    2324.8    2336.0      2304      2336         15.4  __myl_TranReshMove_0xe29bc26090b5923a4d584b532c0ffdaa                                               
+      3.6           139424         60    2323.7    2336.0      2304      2368         16.8  __myl_TranReshMove_0xa7bfb2a567f968d8f1ad0d36b1b0fc82                                               
+      2.2            83104         10    8310.4    8304.0      8224      8448         75.5  __myl_GathAddCastMeanSubMulMeanAddSqrtDivMulCastMulAdd_0x05816dd6d5cae855aa49fdc35c766f88           
+      0.7            26400         10    2640.0    2624.0      2592      2784         52.8  __myl_CastReshGathReshAndSele_0x66e766068a5da12f61a3d3e288dbcf17                                    
+
