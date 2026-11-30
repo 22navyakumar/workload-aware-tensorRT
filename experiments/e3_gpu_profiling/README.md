@@ -4,6 +4,8 @@ E3 asks what happens on the GPU when parts of DistilBERT run in PyTorch between 
 
 The NYU A100 runs compare the cost of the same fallback at two input sizes and test whether CUDA Graphs can recover lost time at the smaller size. The [results and GPU timelines](../../results/e3_gpu_profiling/README.md) include the measured latencies and the CPU launches behind them. See the [experiment plan](PLAN.md) and [run log](LOG.md).
 
+The [paper section and two presentation slides](../../report/e3/README.md) are ready for the team draft.
+
 ## Run on the class A100
 
 Open a CPU JupyterLab session through [NYU Burst Open OnDemand](https://ood.burst.hpc.nyu.edu/), start a terminal, and change to the root of this branch in scratch. All commands below run there. Tanish’s [environment notes](../../configs/environment.md) describe the class account and image.

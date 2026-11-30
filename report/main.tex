@@ -1,0 +1,27 @@
+% Team working draft. Compile from this directory.
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+
+\begin{document}
+\title{When Does Graph Compilation Help?\\
+{\large Workload-Aware Optimization of Transformer Inference}}
+\author{\IEEEauthorblockN{Demetri L\'opez\IfFileExists{e4/e4_section.tex}{ and Tanish Vardhineni}{}}
+\IEEEauthorblockA{Efficient AI and Hardware Accelerators, New York University\\
+Experiment sections, working draft}}
+\maketitle
+
+\newcommand{\EThreeFigDir}{e3/figures}
+\input{e3/e3_section}
+
+% The existing E4 pull request supplies this section, its figures and its references.
+\IfFileExists{e4/e4_section.tex}{%
+  \newcommand{\EFourFigDir}{e4/figures}
+  \input{e4/e4_section}
+  \bibliographystyle{IEEEtran}
+  \bibliography{e4/e4_refs}
+}{}
+\end{document}

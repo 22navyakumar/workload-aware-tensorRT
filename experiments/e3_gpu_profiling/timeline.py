@@ -6,6 +6,24 @@ from pathlib import Path
 from statistics import median
 
 
+def representative_request(folder, name, cases):
+    """Read the request nearest the median traced duration, in milliseconds."""
+    middle = median(float(r["range_ms"]) for r in cases)
+    row = min(cases, key=lambda r: (abs(float(r["range_ms"]) - middle), int(r["iteration"])))
+    db = folder / name / "inference.sqlite"
+    with sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True) as conn:
+        start, end = conn.execute("""
+            SELECT n.start, n.end FROM NVTX_EVENTS n LEFT JOIN StringIds s ON n.textId = s.id
+            WHERE COALESCE(n.text, s.value) = ? AND n.end IS NOT NULL
+        """, (f"e3/inference/{row['iteration']}",)).fetchone()
+        kernels = conn.execute("""
+            SELECT start, end FROM CUPTI_ACTIVITY_KIND_KERNEL WHERE start < ? AND end > ?
+        """, (end, start)).fetchall()
+    intervals = [((max(left, start) - start) / 1e6, (min(right, end) - max(left, start)) / 1e6)
+                 for left, right in kernels]
+    return (end - start) / 1e6, intervals
+
+
 def timeline(folder, out):
     import matplotlib.pyplot as plt
     from matplotlib.patches import Patch
@@ -22,21 +40,8 @@ def timeline(folder, out):
     }
     for i, name in enumerate(names):
         cases = [r for r in rows if r["config_id"] == name]
-        middle = median(float(r["range_ms"]) for r in cases)
-        row = min(cases, key=lambda r: (abs(float(r["range_ms"]) - middle), int(r["iteration"])))
-        db = folder / name / "inference.sqlite"
-        with sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True) as conn:
-            start, end = conn.execute("""
-                SELECT n.start, n.end FROM NVTX_EVENTS n LEFT JOIN StringIds s ON n.textId = s.id
-                WHERE COALESCE(n.text, s.value) = ? AND n.end IS NOT NULL
-            """, (f"e3/inference/{row['iteration']}",)).fetchone()
-            kernels = conn.execute("""
-                SELECT start, end FROM CUPTI_ACTIVITY_KIND_KERNEL WHERE start < ? AND end > ?
-            """, (end, start)).fetchall()
-        duration = (end - start) / 1e6
+        duration, intervals = representative_request(folder, name, cases)
         ax.broken_barh([(0, duration)], (i - 0.23, 0.46), facecolors="#e1e7ed")
-        intervals = [((max(left, start) - start) / 1e6, (min(right, end) - max(left, start)) / 1e6)
-                     for left, right in kernels]
         ax.broken_barh(intervals, (i - 0.23, 0.46), facecolors="#145681")
         ax.annotate(f"{duration:.2f} ms", (duration, i), (5, 0),
                     textcoords="offset points", va="center", fontsize=9)
