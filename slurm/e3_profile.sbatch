@@ -59,7 +59,8 @@ for config in "${configs[@]}"; do
              --config "$config" --out "$case_dir")
     echo "Capturing $config at $batch x $seq_len"
     "${container[@]}" python "${capture[@]}" --tool torch
-    "${nsight[@]}" profile --trace=cuda,nvtx --sample=none --cpuctxsw=none \
+    # Node-level tracing keeps the kernels inside a host-launched CUDA Graph visible.
+    "${nsight[@]}" profile --trace=cuda,nvtx --cuda-graph-trace=node:host-only --sample=none --cpuctxsw=none \
         --capture-range=cudaProfilerApi --capture-range-end=stop --output="$case_dir/inference" \
         "${target[@]}" "${capture[@]}" --tool nsys
     "${nsight[@]}" export --type=sqlite --output="$case_dir/inference.sqlite" "$case_dir/inference.nsys-rep"
