@@ -1,0 +1,3 @@
+config_id,scenario,batch,seq_len,trt_blocks,fallback_blocks,unprofiled_median_ms,median_kernels,median_trace_range_ms,median_kernel_covered_ms,median_no_kernel_ms
+gelu_mbs5,break_gelu,1,128,6,6,1.807360053062439,116.0,2.9564555,0.63131,2.325515
+gelu_cudagraphs,break_gelu,1,128,6,6,0.5601279735565186,116.0,0.992856,0.45192849999999996,0.5407035

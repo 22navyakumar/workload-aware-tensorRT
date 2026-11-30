@@ -15,7 +15,11 @@ def timeline(folder, out):
         rows = list(csv.DictReader(f))
     names = list(dict.fromkeys(r["config_id"] for r in rows))
     fig, ax = plt.subplots(figsize=(9.6, 1.9 + 0.55 * len(names)), layout="constrained")
-    labels = {"trt_default": "Default TensorRT", "gelu_mbs5": "GELU in PyTorch"}
+    labels = {
+        "trt_default": "Default TensorRT",
+        "gelu_mbs5": "GELU in PyTorch",
+        "gelu_cudagraphs": "GELU in PyTorch\nwith CUDA Graphs",
+    }
     for i, name in enumerate(names):
         cases = [r for r in rows if r["config_id"] == name]
         middle = median(float(r["range_ms"]) for r in cases)

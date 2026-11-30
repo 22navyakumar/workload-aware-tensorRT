@@ -1,0 +1,11 @@
+request,direct_kernel_launch_calls,graph_launch_calls,kernels,kernels_in_graph
+e3/inference/0,68,0,68,0
+e3/inference/1,68,0,68,0
+e3/inference/2,68,0,68,0
+e3/inference/3,68,0,68,0
+e3/inference/4,68,0,68,0
+e3/inference/5,68,0,68,0
+e3/inference/6,68,0,68,0
+e3/inference/7,68,0,68,0
+e3/inference/8,68,0,68,0
+e3/inference/9,68,0,68,0

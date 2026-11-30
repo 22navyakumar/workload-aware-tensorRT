@@ -1,0 +1,72 @@
+{
+  "config_id": "trt_default",
+  "scenario": "natural",
+  "settings": {
+    "min_block_size": 5
+  },
+  "cudagraphs": false,
+  "model": "distilbert-base-uncased",
+  "precision": "torch.float16",
+  "batch": 16,
+  "seq_len": 512,
+  "seed": 0,
+  "iterations": 10,
+  "warmup_iters": 20,
+  "settle_s": 2.0,
+  "tool": "torch",
+  "partition": {
+    "n_trt_blocks": 1,
+    "n_torch_blocks": 0,
+    "blocks": [
+      {
+        "name": "_run_on_acc_0",
+        "kind": "trt",
+        "n_ops": null,
+        "ops": null
+      }
+    ]
+  },
+  "max_abs_diff": 0.013671875,
+  "cos_sim": 0.9999955296516418,
+  "host": "b-19-23",
+  "job_id": "48735",
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "torch_tensorrt": "2.14.0",
+  "tensorrt": "11.1.0.106",
+  "transformers": "5.22.2",
+  "timed_iters_per_repeat": 100,
+  "timings": [
+    {
+      "median_ms": 5.270751953125,
+      "p95_ms": 5.369376182556152,
+      "throughput_seq_per_s": 3035.619991662421,
+      "peak_mem_mb": 161.62109375
+    },
+    {
+      "median_ms": 5.268160104751587,
+      "p95_ms": 5.310719966888428,
+      "throughput_seq_per_s": 3037.1134669139788,
+      "peak_mem_mb": 161.62109375
+    },
+    {
+      "median_ms": 5.287152051925659,
+      "p95_ms": 5.337535858154297,
+      "throughput_seq_per_s": 3026.203869845688,
+      "peak_mem_mb": 161.62109375
+    },
+    {
+      "median_ms": 5.290832042694092,
+      "p95_ms": 5.357664108276367,
+      "throughput_seq_per_s": 3024.0990208891226,
+      "peak_mem_mb": 161.62109375
+    },
+    {
+      "median_ms": 5.249392032623291,
+      "p95_ms": 5.269216060638428,
+      "throughput_seq_per_s": 3047.972012866466,
+      "peak_mem_mb": 161.62109375
+    }
+  ]
+}

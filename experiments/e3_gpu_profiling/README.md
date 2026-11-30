@@ -2,7 +2,7 @@
 
 E3 asks what happens on the GPU when parts of DistilBERT run in PyTorch between TensorRT engines. The first comparison sends the same 128-token request through two builds. The default build lets TensorRT choose what to compile. The second makes PyTorch run GELU, an activation used in every transformer layer. Everything else in the compiler configuration stays fixed.
 
-The first NYU run measured **0.583 ms** for default TensorRT and **1.808 ms** with GELU in PyTorch. The [results and GPU timeline](../../results/e3_gpu_profiling/README.md) explain where the longer run spends its time. See the [experiment plan](PLAN.md) and [run log](LOG.md).
+The NYU A100 runs compare the cost of the same fallback at two input sizes and test whether CUDA Graphs can recover lost time at the smaller size. The [results and GPU timelines](../../results/e3_gpu_profiling/README.md) include the measured latencies and the CPU launches behind them. See the [experiment plan](PLAN.md) and [run log](LOG.md).
 
 ## Run on the class A100
 
@@ -22,7 +22,15 @@ With the environment and profiler already installed, submit just the comparison.
 sbatch slurm/e3_profile.sbatch
 ```
 
-The default is batch 1, sequence length 128, with `trt_default` and `gelu_mbs5`. To repeat the comparison at the larger project workload, use `sbatch slurm/e3_profile.sbatch 16 512`. Optional configuration IDs follow the two dimensions.
+The default is batch 1, sequence length 128, with `trt_default` and `gelu_mbs5`. To run either follow-up, use its corresponding command below.
+
+```bash
+# Full batch of 16 sequences × 512 tokens, default versus forced GELU.
+sbatch slurm/e3_profile.sbatch 16 512 trt_default gelu_mbs5
+
+# One sequence × 128 tokens, the same forced GELU partition with graphs off and on.
+sbatch slurm/e3_profile.sbatch 1 128 gelu_mbs5 gelu_cudagraphs
+```
 
 ## Read the output
 
@@ -36,11 +44,14 @@ Each submission creates its own directory in `results/e3_gpu_profiling/` and pri
 | `<config>/inference.nsys-rep` | Open in Nsight Systems and align the CPU launch calls with kernels on the GPU streams |
 | `<config>/inference.pt.trace.json` | PyTorch operator and CUDA timeline; search for `e3/inference/` |
 | `<config>/cuda-stats.txt` | CUDA API and kernel totals over the profiling window |
+| `<config>/dispatch.csv`, `<config>/launches.csv` | Derived per-request gaps, direct CPU launch calls, graph launches and kernels inside a graph |
 
 With both raw captures and the SQLite exports present, the summary can also be regenerated on a laptop using Python’s standard library.
 
 ```bash
-python3 -m experiments.e3_gpu_profiling.summarize "$run" trt_default gelu_mbs5
+configs=(trt_default gelu_mbs5)
+# For the graph comparison, use configs=(gelu_mbs5 gelu_cudagraphs).
+python3 -m experiments.e3_gpu_profiling.summarize "$run" "${configs[@]}"
 ```
 
 Set `run` to the result directory printed by Slurm. Git tracks the compact tables and metadata. The raw traces and SQLite databases stay in the run directory.
@@ -48,8 +59,11 @@ Set `run` to the result directory printed by Slurm. Git tracks the compact table
 To reproduce the per-request CPU launch analysis and the GPU timeline from those same files, run the following from the repo root. The figure uses Matplotlib.
 
 ```bash
-for cfg in trt_default gelu_mbs5; do
+for cfg in "${configs[@]}"; do
     sqlite3 -header -csv "$run/$cfg/inference.sqlite" < experiments/e3_gpu_profiling/dispatch.sql > "$run/$cfg/dispatch.csv"
+    sqlite3 -header -csv "$run/$cfg/inference.sqlite" < experiments/e3_gpu_profiling/launches.sql > "$run/$cfg/launches.csv"
 done
 python3 -m experiments.e3_gpu_profiling.timeline "$run" "$run/timeline.png"
 ```
+
+During graph replay one host launch can submit many kernels. The dispatch table leaves the time before an individual kernel’s host launch blank when those launches cannot all be matched individually. The inter-kernel gap still comes directly from GPU timestamps. The launch table counts graph launches and graph-tagged kernels separately.

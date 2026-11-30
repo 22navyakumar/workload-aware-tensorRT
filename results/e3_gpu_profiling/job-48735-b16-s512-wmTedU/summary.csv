@@ -1,0 +1,3 @@
+config_id,scenario,batch,seq_len,trt_blocks,fallback_blocks,unprofiled_median_ms,median_kernels,median_trace_range_ms,median_kernel_covered_ms,median_no_kernel_ms
+trt_default,natural,16,512,1,0,5.270751953125,68.0,5.420025000000001,4.892298,0.5282435
+gelu_mbs5,break_gelu,16,512,6,6,6.012928009033203,115.0,6.134452,5.528582,0.6083845

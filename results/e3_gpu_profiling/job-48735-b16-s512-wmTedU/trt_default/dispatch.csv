@@ -1,0 +1,11 @@
+request,kernels,matched_launches,inter_kernel_gap_ms,gap_before_next_launch_ms
+e3/inference/0,68,68,0.134848,0.0
+e3/inference/1,68,68,0.139936,0.0
+e3/inference/2,68,68,0.133695,0.0
+e3/inference/3,68,68,0.135456,0.0
+e3/inference/4,68,68,0.143968,0.0
+e3/inference/5,68,68,0.132576,0.0
+e3/inference/6,68,68,0.142271,0.0
+e3/inference/7,68,68,0.140576,0.0
+e3/inference/8,68,68,0.1408,0.0
+e3/inference/9,68,68,0.136831,0.0
