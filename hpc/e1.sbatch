@@ -1,6 +1,6 @@
 #!/bin/bash
 # E1 on one A100. Choose the phase with PHASE (default: all), e.g.
-#   sbatch hpc/e1.sbatch                    # env check, baseline, sweep, analysis
+#   sbatch hpc/e1.sbatch                    # env check, baseline, map, sweep, analysis
 #   PHASE=baseline sbatch hpc/e1.sbatch
 #   PHASE=sweep SWEEP_ARGS=--extra sbatch hpc/e1.sbatch
 #SBATCH --account=csci_ga_3033-2026fa
@@ -27,6 +27,7 @@ case "$PHASE" in
   all)
     $RUN python hpc/check_env.py --write
     $RUN python $E1/run_baseline.py
+    $RUN python $E1/partition_map.py
     $RUN python $E1/sweep.py ${SWEEP_ARGS:-}
     $RUN python $E1/analyze.py
     ;;
