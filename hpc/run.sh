@@ -10,8 +10,10 @@ source "$HPC_DIR/paths.sh"
 mkdir -p "$HF_HOME"
 
 if [ -x "$CONDA_DIR/bin/python" ]; then
+  CMD="$*"
+  set --  # a sourced script sees our arguments, and conda's activate rejects them
   set +u; source "$CONDA_DIR/bin/activate"; set -u  # conda activate reads unset variables
-  cd "$REPO" && exec /bin/bash -c "$*"
+  cd "$REPO" && exec /bin/bash -c "$CMD"
 fi
 
 "$APPTAINER" exec --nv --overlay "$OVERLAY:ro" "$IMAGE" \
