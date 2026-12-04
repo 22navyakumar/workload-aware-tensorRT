@@ -22,7 +22,8 @@ strategies:
 forced_fallbacks:
   none: []
   gelu: [aten.gelu.default]
-  softmax: [aten._softmax.default]
+  # Attention is one fused SDPA op in this graph; aten._softmax.default never appears, so forcing it did nothing.
+  attention: [aten.scaled_dot_product_attention.default]
   layernorm: [aten.native_layer_norm.default]
 
 # Forced fallbacks are only swept at these min_block_size values, to keep the grid small.
