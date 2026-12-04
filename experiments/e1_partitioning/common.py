@@ -1,6 +1,7 @@
 """Shared helpers for the E1 scripts: configs, model and inputs, compilation variants, numerics, CSV output."""
 import csv
 import gc
+import statistics
 import sys
 import time
 from pathlib import Path
@@ -13,9 +14,9 @@ sys.path.insert(0, str(ROOT))
 import torch  # noqa: E402
 
 from harness.bench import benchmark as _benchmark  # noqa: E402
-from harness.compile import compile_trt  # noqa: E402
 from harness.model import LastHiddenState, load_model, make_inputs  # noqa: E402
 from harness.sweep import settle  # noqa: E402
+from harness.trt import compile_config  # noqa: E402
 
 RESULTS = ROOT / "results" / "e1_partitioning"
 MAPS = RESULTS / "maps"
@@ -29,10 +30,24 @@ def load_configs():
     return shared, e1
 
 
-def benchmark(fn, inputs, warmup=20, iters=100, settle_s=0.0):
-    """harness.bench.benchmark, after keeping the GPU busy for settle_s seconds (see harness.sweep.settle)."""
+def benchmark(fn, inputs, warmup=20, iters=100, settle_s=0.0, repeats=1):
+    """Same protocol as harness/sweep.py: settle the GPU, then time `repeats` runs of harness.bench.benchmark.
+
+    Returns the median over repeats of each metric, plus the spread of the repeat medians.
+    """
     settle(fn, inputs, settle_s)
-    return _benchmark(fn, inputs, warmup=warmup, iters=iters)
+    runs = [_benchmark(fn, inputs, warmup=warmup, iters=iters) for _ in range(repeats)]
+    out = {k: statistics.median(r[k] for r in runs) for k in runs[0]}
+    medians = [r["median_ms"] for r in runs]
+    out["repeats"] = repeats
+    out["repeat_spread_pct"] = 100 * (max(medians) - min(medians)) / out["median_ms"]
+    return out
+
+
+def bench_kwargs(shared):
+    """Timing settings shared with E2-E4 (configs/workloads.yaml)."""
+    return dict(warmup=shared["warmup_iters"], iters=shared["timed_iters"],
+                settle_s=shared.get("settle_s", 0.0), repeats=shared.get("repeats", 1))
 
 
 def build_model(shared):
@@ -62,15 +77,14 @@ def config_id(batch, seq_len, min_block_size, strategy, forced):
 
 def compile_variant(model, inputs, e1, min_block_size, strategy, forced, dryrun=False):
     """Compile one E1 configuration. Returns (module, compile_seconds)."""
-    kwargs = dict(e1["strategies"][strategy])
+    settings = {"min_block_size": min_block_size, **e1["strategies"][strategy]}
     forced_ops = e1["forced_fallbacks"][forced]
     if forced_ops:
-        kwargs["torch_executed_ops"] = resolve_ops(forced_ops)
-    if dryrun:
-        kwargs["dryrun"] = True
+        settings["torch_executed_ops"] = resolve_ops(forced_ops)
     torch.cuda.synchronize()
     start = time.perf_counter()
-    module = compile_trt(model, inputs, min_block_size=min_block_size, **kwargs)
+    # Same compile call as E2-E4: FP16 comes from the model weights, no enabled_precisions flag.
+    module = compile_config(model, inputs, settings, dryrun=dryrun)
     torch.cuda.synchronize()
     return module, time.perf_counter() - start
 

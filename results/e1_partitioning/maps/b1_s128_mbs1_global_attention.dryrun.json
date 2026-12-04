@@ -2,7 +2,7 @@
   "n_trt_regions": 7,
   "n_torch_regions": 6,
   "n_boundaries": 12,
-  "n_trt_ops": 149,
+  "n_trt_ops": 121,
   "n_torch_ops": 6,
   "fallback_ops": {
     "aten.scaled_dot_product_attention.default": 6
@@ -11,17 +11,14 @@
     {
       "name": "_run_on_acc_6",
       "backend": "tensorrt",
-      "n_ops": 32,
+      "n_ops": 16,
       "ops": {
         "aten.embedding.default": 1,
-        "aten.add.Tensor": 3,
+        "aten.add.Tensor": 1,
         "aten.native_layer_norm.default": 1,
         "aten._to_copy.default": 1,
-        "aten.arange.start_step": 3,
-        "aten.unsqueeze.default": 9,
-        "aten.ge.Scalar": 1,
-        "aten.bitwise_and.Tensor": 2,
         "aten.index.Tensor": 1,
+        "aten.bitwise_and.Tensor": 1,
         "aten.expand.default": 1,
         "aten.linear.default": 3,
         "aten._reshape_copy.default": 3,
@@ -46,17 +43,16 @@
         "aten.scaled_dot_product_attention.default": 1
       },
       "modules": [
-        "transformer.layer.0.attention"
+        "transformer.layer.0"
       ]
     },
     {
       "name": "_run_on_acc_5",
       "backend": "tensorrt",
-      "n_ops": 21,
+      "n_ops": 19,
       "ops": {
-        "aten._reshape_copy.default": 5,
         "aten.permute.default": 4,
-        "aten.clone.default": 1,
+        "aten._reshape_copy.default": 4,
         "aten.linear.default": 6,
         "aten.add.Tensor": 2,
         "aten.native_layer_norm.default": 2,
@@ -85,17 +81,16 @@
         "aten.scaled_dot_product_attention.default": 1
       },
       "modules": [
-        "transformer.layer.1.attention"
+        "transformer.layer.1"
       ]
     },
     {
       "name": "_run_on_acc_4",
       "backend": "tensorrt",
-      "n_ops": 21,
+      "n_ops": 19,
       "ops": {
-        "aten._reshape_copy.default": 5,
         "aten.permute.default": 4,
-        "aten.clone.default": 1,
+        "aten._reshape_copy.default": 4,
         "aten.linear.default": 6,
         "aten.add.Tensor": 2,
         "aten.native_layer_norm.default": 2,
@@ -124,17 +119,16 @@
         "aten.scaled_dot_product_attention.default": 1
       },
       "modules": [
-        "transformer.layer.2.attention"
+        "transformer.layer.2"
       ]
     },
     {
       "name": "_run_on_acc_3",
       "backend": "tensorrt",
-      "n_ops": 21,
+      "n_ops": 19,
       "ops": {
-        "aten._reshape_copy.default": 5,
         "aten.permute.default": 4,
-        "aten.clone.default": 1,
+        "aten._reshape_copy.default": 4,
         "aten.linear.default": 6,
         "aten.add.Tensor": 2,
         "aten.native_layer_norm.default": 2,
@@ -163,17 +157,16 @@
         "aten.scaled_dot_product_attention.default": 1
       },
       "modules": [
-        "transformer.layer.3.attention"
+        "transformer.layer.3"
       ]
     },
     {
       "name": "_run_on_acc_2",
       "backend": "tensorrt",
-      "n_ops": 21,
+      "n_ops": 19,
       "ops": {
-        "aten._reshape_copy.default": 5,
         "aten.permute.default": 4,
-        "aten.clone.default": 1,
+        "aten._reshape_copy.default": 4,
         "aten.linear.default": 6,
         "aten.add.Tensor": 2,
         "aten.native_layer_norm.default": 2,
@@ -202,17 +195,16 @@
         "aten.scaled_dot_product_attention.default": 1
       },
       "modules": [
-        "transformer.layer.4.attention"
+        "transformer.layer.4"
       ]
     },
     {
       "name": "_run_on_acc_1",
       "backend": "tensorrt",
-      "n_ops": 21,
+      "n_ops": 19,
       "ops": {
-        "aten._reshape_copy.default": 5,
         "aten.permute.default": 4,
-        "aten.clone.default": 1,
+        "aten._reshape_copy.default": 4,
         "aten.linear.default": 6,
         "aten.add.Tensor": 2,
         "aten.native_layer_norm.default": 2,
@@ -241,17 +233,16 @@
         "aten.scaled_dot_product_attention.default": 1
       },
       "modules": [
-        "transformer.layer.5.attention"
+        "transformer.layer.5"
       ]
     },
     {
       "name": "_run_on_acc_0",
       "backend": "tensorrt",
-      "n_ops": 12,
+      "n_ops": 10,
       "ops": {
-        "aten._reshape_copy.default": 2,
         "aten.permute.default": 1,
-        "aten.clone.default": 1,
+        "aten._reshape_copy.default": 1,
         "aten.linear.default": 3,
         "aten.add.Tensor": 2,
         "aten.native_layer_norm.default": 2,

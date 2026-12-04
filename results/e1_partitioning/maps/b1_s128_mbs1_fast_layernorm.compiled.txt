@@ -2,28 +2,28 @@ b1_s128_mbs1_fast_layernorm (compiled)
 13 TensorRT region(s), 13 PyTorch region(s), 25 boundaries, 13 op(s) in PyTorch
 TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT
   [tensorrt] _run_on_acc_0       engine
-  [pytorch ] _run_on_gpu_1        1 ops  aten.native_layer_norm.default x1  @ embeddings.LayerNorm
+  [pytorch ] _run_on_gpu_1        1 ops  aten.native_layer_norm.default x1  @ embeddings
   [tensorrt] _run_on_acc_2       engine
-  [pytorch ] _run_on_gpu_3        1 ops  aten.native_layer_norm.default x1  @ transformer.layer.0.sa_layer_norm
+  [pytorch ] _run_on_gpu_3        1 ops  aten.native_layer_norm.default x1  @ transformer.layer.0
   [tensorrt] _run_on_acc_4       engine
-  [pytorch ] _run_on_gpu_5        1 ops  aten.native_layer_norm.default x1  @ transformer.layer.0.output_layer_norm
+  [pytorch ] _run_on_gpu_5        1 ops  aten.native_layer_norm.default x1  @ transformer.layer.0
   [tensorrt] _run_on_acc_6       engine
-  [pytorch ] _run_on_gpu_7        1 ops  aten.native_layer_norm.default x1  @ transformer.layer.1.sa_layer_norm
+  [pytorch ] _run_on_gpu_7        1 ops  aten.native_layer_norm.default x1  @ transformer.layer.1
   [tensorrt] _run_on_acc_8       engine
-  [pytorch ] _run_on_gpu_9        1 ops  aten.native_layer_norm.default x1  @ transformer.layer.1.output_layer_norm
+  [pytorch ] _run_on_gpu_9        1 ops  aten.native_layer_norm.default x1  @ transformer.layer.1
   [tensorrt] _run_on_acc_10      engine
-  [pytorch ] _run_on_gpu_11       1 ops  aten.native_layer_norm.default x1  @ transformer.layer.2.sa_layer_norm
+  [pytorch ] _run_on_gpu_11       1 ops  aten.native_layer_norm.default x1  @ transformer.layer.2
   [tensorrt] _run_on_acc_12      engine
-  [pytorch ] _run_on_gpu_13       1 ops  aten.native_layer_norm.default x1  @ transformer.layer.2.output_layer_norm
+  [pytorch ] _run_on_gpu_13       1 ops  aten.native_layer_norm.default x1  @ transformer.layer.2
   [tensorrt] _run_on_acc_14      engine
-  [pytorch ] _run_on_gpu_15       1 ops  aten.native_layer_norm.default x1  @ transformer.layer.3.sa_layer_norm
+  [pytorch ] _run_on_gpu_15       1 ops  aten.native_layer_norm.default x1  @ transformer.layer.3
   [tensorrt] _run_on_acc_16      engine
-  [pytorch ] _run_on_gpu_17       1 ops  aten.native_layer_norm.default x1  @ transformer.layer.3.output_layer_norm
+  [pytorch ] _run_on_gpu_17       1 ops  aten.native_layer_norm.default x1  @ transformer.layer.3
   [tensorrt] _run_on_acc_18      engine
-  [pytorch ] _run_on_gpu_19       1 ops  aten.native_layer_norm.default x1  @ transformer.layer.4.sa_layer_norm
+  [pytorch ] _run_on_gpu_19       1 ops  aten.native_layer_norm.default x1  @ transformer.layer.4
   [tensorrt] _run_on_acc_20      engine
-  [pytorch ] _run_on_gpu_21       1 ops  aten.native_layer_norm.default x1  @ transformer.layer.4.output_layer_norm
+  [pytorch ] _run_on_gpu_21       1 ops  aten.native_layer_norm.default x1  @ transformer.layer.4
   [tensorrt] _run_on_acc_22      engine
-  [pytorch ] _run_on_gpu_23       1 ops  aten.native_layer_norm.default x1  @ transformer.layer.5.sa_layer_norm
+  [pytorch ] _run_on_gpu_23       1 ops  aten.native_layer_norm.default x1  @ transformer.layer.5
   [tensorrt] _run_on_acc_24      engine
-  [pytorch ] _run_on_gpu_25       1 ops  aten.native_layer_norm.default x1  @ transformer.layer.5.output_layer_norm
+  [pytorch ] _run_on_gpu_25       1 ops  aten.native_layer_norm.default x1  @ transformer.layer.5

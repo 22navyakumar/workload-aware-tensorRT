@@ -1,16 +1,16 @@
 b1_s128_mbs1_fast_gelu (dryrun)
 7 TensorRT region(s), 6 PyTorch region(s), 12 boundaries, 6 op(s) in PyTorch
 TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT
-  [tensorrt] _run_on_acc_0       41 ops  @ embeddings.word_embeddings .. transformer.layer.0.ffn.lin1
-  [pytorch ] _run_on_gpu_1        1 ops  aten.gelu.default x1  @ transformer.layer.0.ffn.activation
-  [tensorrt] _run_on_acc_2       21 ops  @ transformer.layer.0.ffn.lin2 .. transformer.layer.1.ffn.lin1
-  [pytorch ] _run_on_gpu_3        1 ops  aten.gelu.default x1  @ transformer.layer.1.ffn.activation
-  [tensorrt] _run_on_acc_4       21 ops  @ transformer.layer.1.ffn.lin2 .. transformer.layer.2.ffn.lin1
-  [pytorch ] _run_on_gpu_5        1 ops  aten.gelu.default x1  @ transformer.layer.2.ffn.activation
-  [tensorrt] _run_on_acc_6       21 ops  @ transformer.layer.2.ffn.lin2 .. transformer.layer.3.ffn.lin1
-  [pytorch ] _run_on_gpu_7        1 ops  aten.gelu.default x1  @ transformer.layer.3.ffn.activation
-  [tensorrt] _run_on_acc_8       21 ops  @ transformer.layer.3.ffn.lin2 .. transformer.layer.4.ffn.lin1
-  [pytorch ] _run_on_gpu_9        1 ops  aten.gelu.default x1  @ transformer.layer.4.ffn.activation
-  [tensorrt] _run_on_acc_10      21 ops  @ transformer.layer.4.ffn.lin2 .. transformer.layer.5.ffn.lin1
-  [pytorch ] _run_on_gpu_11       1 ops  aten.gelu.default x1  @ transformer.layer.5.ffn.activation
+  [tensorrt] _run_on_acc_0       23 ops  @ embeddings.word_embeddings .. transformer.layer.0.ffn.lin1
+  [pytorch ] _run_on_gpu_1        1 ops  aten.gelu.default x1  @ transformer.layer.0.ffn
+  [tensorrt] _run_on_acc_2       19 ops  @ transformer.layer.0.ffn.lin2 .. transformer.layer.1.ffn.lin1
+  [pytorch ] _run_on_gpu_3        1 ops  aten.gelu.default x1  @ transformer.layer.1.ffn
+  [tensorrt] _run_on_acc_4       19 ops  @ transformer.layer.1.ffn.lin2 .. transformer.layer.2.ffn.lin1
+  [pytorch ] _run_on_gpu_5        1 ops  aten.gelu.default x1  @ transformer.layer.2.ffn
+  [tensorrt] _run_on_acc_6       19 ops  @ transformer.layer.2.ffn.lin2 .. transformer.layer.3.ffn.lin1
+  [pytorch ] _run_on_gpu_7        1 ops  aten.gelu.default x1  @ transformer.layer.3.ffn
+  [tensorrt] _run_on_acc_8       19 ops  @ transformer.layer.3.ffn.lin2 .. transformer.layer.4.ffn.lin1
+  [pytorch ] _run_on_gpu_9        1 ops  aten.gelu.default x1  @ transformer.layer.4.ffn
+  [tensorrt] _run_on_acc_10      19 ops  @ transformer.layer.4.ffn.lin2 .. transformer.layer.5.ffn.lin1
+  [pytorch ] _run_on_gpu_11       1 ops  aten.gelu.default x1  @ transformer.layer.5.ffn
   [tensorrt] _run_on_acc_12       3 ops  @ transformer.layer.5.ffn.lin2 .. transformer.layer.5.output_layer_norm

@@ -2,28 +2,28 @@ b1_s128_mbs1_global_layernorm (dryrun)
 13 TensorRT region(s), 13 PyTorch region(s), 25 boundaries, 13 op(s) in PyTorch
 TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT
   [tensorrt] _run_on_acc_12       2 ops  @ embeddings.word_embeddings .. embeddings
-  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ embeddings.LayerNorm
-  [tensorrt] _run_on_acc_11      36 ops  @ model .. transformer.layer.0
-  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.0.sa_layer_norm
+  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ embeddings
+  [tensorrt] _run_on_acc_11      18 ops  @ model .. transformer.layer.0
+  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.0
   [tensorrt] _run_on_acc_10       4 ops  @ transformer.layer.0.ffn.lin1 .. transformer.layer.0
-  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.0.output_layer_norm
-  [tensorrt] _run_on_acc_9       16 ops  @ transformer.layer.1.attention.q_lin .. transformer.layer.1
-  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.1.sa_layer_norm
+  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.0
+  [tensorrt] _run_on_acc_9       14 ops  @ transformer.layer.1.attention.q_lin .. transformer.layer.1
+  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.1
   [tensorrt] _run_on_acc_8        4 ops  @ transformer.layer.1.ffn.lin1 .. transformer.layer.1
-  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.1.output_layer_norm
-  [tensorrt] _run_on_acc_7       16 ops  @ transformer.layer.2.attention.q_lin .. transformer.layer.2
-  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.2.sa_layer_norm
+  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.1
+  [tensorrt] _run_on_acc_7       14 ops  @ transformer.layer.2.attention.q_lin .. transformer.layer.2
+  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.2
   [tensorrt] _run_on_acc_6        4 ops  @ transformer.layer.2.ffn.lin1 .. transformer.layer.2
-  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.2.output_layer_norm
-  [tensorrt] _run_on_acc_5       16 ops  @ transformer.layer.3.attention.q_lin .. transformer.layer.3
-  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.3.sa_layer_norm
+  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.2
+  [tensorrt] _run_on_acc_5       14 ops  @ transformer.layer.3.attention.q_lin .. transformer.layer.3
+  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.3
   [tensorrt] _run_on_acc_4        4 ops  @ transformer.layer.3.ffn.lin1 .. transformer.layer.3
-  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.3.output_layer_norm
-  [tensorrt] _run_on_acc_3       16 ops  @ transformer.layer.4.attention.q_lin .. transformer.layer.4
-  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.4.sa_layer_norm
+  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.3
+  [tensorrt] _run_on_acc_3       14 ops  @ transformer.layer.4.attention.q_lin .. transformer.layer.4
+  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.4
   [tensorrt] _run_on_acc_2        4 ops  @ transformer.layer.4.ffn.lin1 .. transformer.layer.4
-  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.4.output_layer_norm
-  [tensorrt] _run_on_acc_1       16 ops  @ transformer.layer.5.attention.q_lin .. transformer.layer.5
-  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.5.sa_layer_norm
+  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.4
+  [tensorrt] _run_on_acc_1       14 ops  @ transformer.layer.5.attention.q_lin .. transformer.layer.5
+  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.5
   [tensorrt] _run_on_acc_0        4 ops  @ transformer.layer.5.ffn.lin1 .. transformer.layer.5
-  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.5.output_layer_norm
+  [pytorch ] inline               1 ops  aten.native_layer_norm.default x1  @ transformer.layer.5

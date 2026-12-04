@@ -2,15 +2,15 @@ b1_s128_mbs1_global_gelu (compiled)
 7 TensorRT region(s), 6 PyTorch region(s), 12 boundaries, 6 op(s) in PyTorch
 TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT -> PT -> TRT
   [tensorrt] _run_on_acc_6       engine
-  [pytorch ] inline               1 ops  aten.gelu.default x1  @ transformer.layer.0.ffn.activation
+  [pytorch ] inline               1 ops  aten.gelu.default x1  @ transformer.layer.0
   [tensorrt] _run_on_acc_5       engine
-  [pytorch ] inline               1 ops  aten.gelu.default x1  @ transformer.layer.1.ffn.activation
+  [pytorch ] inline               1 ops  aten.gelu.default x1  @ transformer.layer.1
   [tensorrt] _run_on_acc_4       engine
-  [pytorch ] inline               1 ops  aten.gelu.default x1  @ transformer.layer.2.ffn.activation
+  [pytorch ] inline               1 ops  aten.gelu.default x1  @ transformer.layer.2
   [tensorrt] _run_on_acc_3       engine
-  [pytorch ] inline               1 ops  aten.gelu.default x1  @ transformer.layer.3.ffn.activation
+  [pytorch ] inline               1 ops  aten.gelu.default x1  @ transformer.layer.3
   [tensorrt] _run_on_acc_2       engine
-  [pytorch ] inline               1 ops  aten.gelu.default x1  @ transformer.layer.4.ffn.activation
+  [pytorch ] inline               1 ops  aten.gelu.default x1  @ transformer.layer.4
   [tensorrt] _run_on_acc_1       engine
-  [pytorch ] inline               1 ops  aten.gelu.default x1  @ transformer.layer.5.ffn.activation
+  [pytorch ] inline               1 ops  aten.gelu.default x1  @ transformer.layer.5
   [tensorrt] _run_on_acc_0       engine

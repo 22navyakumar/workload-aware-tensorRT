@@ -26,7 +26,7 @@
         "aten.native_layer_norm.default": 1
       },
       "modules": [
-        "embeddings.LayerNorm"
+        "embeddings"
       ]
     },
     {
@@ -47,12 +47,9 @@
         "aten.add.Tensor": 1
       },
       "modules": [
-        "transformer.layer.0.sa_layer_norm",
-        "transformer.layer.0.ffn.lin1",
-        "transformer.layer.0.ffn.activation",
-        "transformer.layer.0.ffn.lin2",
         "transformer.layer.0",
-        "transformer.layer.0.output_layer_norm"
+        "transformer.layer.0.ffn",
+        "transformer"
       ]
     },
     {
@@ -73,12 +70,9 @@
         "aten.add.Tensor": 1
       },
       "modules": [
-        "transformer.layer.1.sa_layer_norm",
-        "transformer.layer.1.ffn.lin1",
-        "transformer.layer.1.ffn.activation",
-        "transformer.layer.1.ffn.lin2",
         "transformer.layer.1",
-        "transformer.layer.1.output_layer_norm"
+        "transformer.layer.1.ffn",
+        "transformer"
       ]
     },
     {
@@ -99,12 +93,9 @@
         "aten.add.Tensor": 1
       },
       "modules": [
-        "transformer.layer.2.sa_layer_norm",
-        "transformer.layer.2.ffn.lin1",
-        "transformer.layer.2.ffn.activation",
-        "transformer.layer.2.ffn.lin2",
         "transformer.layer.2",
-        "transformer.layer.2.output_layer_norm"
+        "transformer.layer.2.ffn",
+        "transformer"
       ]
     },
     {
@@ -125,12 +116,9 @@
         "aten.add.Tensor": 1
       },
       "modules": [
-        "transformer.layer.3.sa_layer_norm",
-        "transformer.layer.3.ffn.lin1",
-        "transformer.layer.3.ffn.activation",
-        "transformer.layer.3.ffn.lin2",
         "transformer.layer.3",
-        "transformer.layer.3.output_layer_norm"
+        "transformer.layer.3.ffn",
+        "transformer"
       ]
     },
     {
@@ -151,12 +139,9 @@
         "aten.add.Tensor": 1
       },
       "modules": [
-        "transformer.layer.4.sa_layer_norm",
-        "transformer.layer.4.ffn.lin1",
-        "transformer.layer.4.ffn.activation",
-        "transformer.layer.4.ffn.lin2",
         "transformer.layer.4",
-        "transformer.layer.4.output_layer_norm"
+        "transformer.layer.4.ffn",
+        "transformer"
       ]
     },
     {
@@ -177,12 +162,9 @@
         "aten.add.Tensor": 1
       },
       "modules": [
-        "transformer.layer.5.sa_layer_norm",
-        "transformer.layer.5.ffn.lin1",
-        "transformer.layer.5.ffn.activation",
-        "transformer.layer.5.ffn.lin2",
         "transformer.layer.5",
-        "transformer.layer.5.output_layer_norm"
+        "transformer.layer.5.ffn",
+        "transformer"
       ]
     }
   ]

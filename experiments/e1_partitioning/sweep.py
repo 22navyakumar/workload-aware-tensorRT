@@ -17,14 +17,15 @@ import json
 import math
 
 from common import (
-    RESULTS, append_row, benchmark, build_inputs, build_model, cleanup, compile_variant, config_id,
+    RESULTS, append_row, bench_kwargs, benchmark, build_inputs, build_model, cleanup, compile_variant,
+    config_id,
     done_ids, load_configs, numerics, run_once,
 )
 from partition_map import partition_map, save_map
 
 SWEEP_CSV = RESULTS / "sweep.csv"
-METRICS = ["compile_s", "median_ms", "p95_ms", "throughput_seq_per_s", "peak_mem_mb",
-           "max_abs_diff", "mean_abs_diff", "cosine_sim"]
+METRICS = ["compile_s", "median_ms", "p95_ms", "throughput_seq_per_s", "peak_mem_mb", "repeats",
+           "repeat_spread_pct", "max_abs_diff", "mean_abs_diff", "cosine_sim"]
 STRUCTURE = ["n_trt_regions", "n_torch_regions", "n_boundaries", "n_trt_ops", "n_torch_ops"]
 
 
@@ -86,7 +87,7 @@ def main():
     args = parser.parse_args()
 
     shared, e1 = load_configs()
-    bench_kw = dict(warmup=shared["warmup_iters"], iters=shared["timed_iters"], settle_s=shared.get("settle_s", 0.0))
+    bench_kw = bench_kwargs(shared)
     workloads = [e1["reference_workload"]] + (e1["extra_workloads"] if args.extra else [])
     if args.fresh and SWEEP_CSV.exists():
         SWEEP_CSV.unlink()
