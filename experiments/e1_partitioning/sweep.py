@@ -2,7 +2,7 @@
 
 Grid per workload:
   min_block_size (configs/workloads.yaml) x strategy (fast / global), with no forced fallbacks
-  + forced fallbacks (gelu / softmax / layernorm) x forced_fallback_min_block_sizes x strategy
+  + forced fallbacks (gelu / attention / layernorm) x forced_fallback_min_block_sizes x strategy
 For each config: a dry-run partition map (ops per region), a real compile (compile time, region counts),
 latency, memory and numerical agreement with eager. One row per config in results/e1_partitioning/sweep.csv.
 Rows already marked ok are skipped, so a timed-out job can simply be resubmitted.

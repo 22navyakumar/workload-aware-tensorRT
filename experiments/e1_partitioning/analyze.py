@@ -26,7 +26,7 @@ BLUE, ORANGE, AQUA = "#2a78d6", "#eb6834", "#1baf7a"
 INK, INK_2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 STRATEGY_COLOR = {"fast": BLUE, "global": ORANGE}
 BACKEND_COLOR = {"tensorrt": BLUE, "pytorch": ORANGE}
-FORCED_MARKER = {"none": "o", "gelu": "^", "softmax": "s", "layernorm": "D"}
+FORCED_MARKER = {"none": "o", "gelu": "^", "attention": "s", "layernorm": "D"}
 
 plt.rcParams.update({
     "font.size": 10, "axes.edgecolor": INK_2, "axes.labelcolor": INK_2, "text.color": INK,
