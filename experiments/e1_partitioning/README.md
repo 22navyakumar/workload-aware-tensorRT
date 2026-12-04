@@ -7,6 +7,10 @@
 Uses the shared harness (`harness/`) and `configs/workloads.yaml`; E1-only settings are in
 [`e1_config.yaml`](e1_config.yaml). All outputs go to `results/e1_partitioning/`.
 
+Same protocol as E2-E4 (`harness/sweep.py`): compiles with `harness.trt.compile_config` (FP16 from the
+model weights), keeps the GPU busy for `settle_s` before timing, then takes the median of `repeats` runs of
+`warmup_iters` + `timed_iters`. Software stack as in `configs/environment.md` / `requirements.txt`.
+
 ## Phases
 
 | Phase | What | Script | Output |

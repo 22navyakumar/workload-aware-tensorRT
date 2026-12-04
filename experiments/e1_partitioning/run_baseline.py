@@ -6,7 +6,7 @@ Usage:  python experiments/e1_partitioning/run_baseline.py [--batch B --seq-len 
 import argparse
 
 from common import (
-    RESULTS, append_row, benchmark, build_inputs, build_model, cleanup, compile_variant,
+    RESULTS, append_row, bench_kwargs, benchmark, build_inputs, build_model, cleanup, compile_variant,
     load_configs, numerics, run_once,
 )
 
@@ -18,7 +18,7 @@ def main():
     parser.add_argument("--batch", type=int, default=ref_wl["batch"])
     parser.add_argument("--seq-len", type=int, default=ref_wl["seq_len"])
     args = parser.parse_args()
-    bench_kw = dict(warmup=shared["warmup_iters"], iters=shared["timed_iters"], settle_s=shared.get("settle_s", 0.0))
+    bench_kw = bench_kwargs(shared)
 
     model = build_model(shared)
     inputs = build_inputs(model, args.batch, args.seq_len)
