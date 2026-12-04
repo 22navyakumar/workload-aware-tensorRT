@@ -1,0 +1,4 @@
+b1_s128_mbs20_global_none (compiled)
+1 TensorRT region(s), 0 PyTorch region(s), 0 boundaries, 0 op(s) in PyTorch
+TRT
+  [tensorrt] _run_on_acc_0       engine

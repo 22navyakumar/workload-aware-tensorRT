@@ -1,0 +1,272 @@
+{
+  "n_trt_regions": 7,
+  "n_torch_regions": 6,
+  "n_boundaries": 12,
+  "n_trt_ops": 149,
+  "n_torch_ops": 6,
+  "fallback_ops": {
+    "aten.scaled_dot_product_attention.default": 6
+  },
+  "regions": [
+    {
+      "name": "_run_on_acc_6",
+      "backend": "tensorrt",
+      "n_ops": 32,
+      "ops": {
+        "aten.embedding.default": 1,
+        "aten.add.Tensor": 3,
+        "aten.native_layer_norm.default": 1,
+        "aten._to_copy.default": 1,
+        "aten.arange.start_step": 3,
+        "aten.unsqueeze.default": 9,
+        "aten.ge.Scalar": 1,
+        "aten.bitwise_and.Tensor": 2,
+        "aten.index.Tensor": 1,
+        "aten.expand.default": 1,
+        "aten.linear.default": 3,
+        "aten._reshape_copy.default": 3,
+        "aten.permute.default": 3
+      },
+      "modules": [
+        "embeddings.word_embeddings",
+        "embeddings",
+        "embeddings.LayerNorm",
+        "model",
+        "transformer.layer.0.attention.q_lin",
+        "transformer.layer.0.attention",
+        "transformer.layer.0.attention.k_lin",
+        "transformer.layer.0.attention.v_lin"
+      ]
+    },
+    {
+      "name": "inline",
+      "backend": "pytorch",
+      "n_ops": 1,
+      "ops": {
+        "aten.scaled_dot_product_attention.default": 1
+      },
+      "modules": [
+        "transformer.layer.0.attention"
+      ]
+    },
+    {
+      "name": "_run_on_acc_5",
+      "backend": "tensorrt",
+      "n_ops": 21,
+      "ops": {
+        "aten._reshape_copy.default": 5,
+        "aten.permute.default": 4,
+        "aten.clone.default": 1,
+        "aten.linear.default": 6,
+        "aten.add.Tensor": 2,
+        "aten.native_layer_norm.default": 2,
+        "aten.gelu.default": 1
+      },
+      "modules": [
+        "transformer.layer.0.attention",
+        "transformer.layer.0.attention.out_lin",
+        "transformer.layer.0",
+        "transformer.layer.0.sa_layer_norm",
+        "transformer.layer.0.ffn.lin1",
+        "transformer.layer.0.ffn.activation",
+        "transformer.layer.0.ffn.lin2",
+        "transformer.layer.0.output_layer_norm",
+        "transformer.layer.1.attention.q_lin",
+        "transformer.layer.1.attention",
+        "transformer.layer.1.attention.k_lin",
+        "transformer.layer.1.attention.v_lin"
+      ]
+    },
+    {
+      "name": "inline",
+      "backend": "pytorch",
+      "n_ops": 1,
+      "ops": {
+        "aten.scaled_dot_product_attention.default": 1
+      },
+      "modules": [
+        "transformer.layer.1.attention"
+      ]
+    },
+    {
+      "name": "_run_on_acc_4",
+      "backend": "tensorrt",
+      "n_ops": 21,
+      "ops": {
+        "aten._reshape_copy.default": 5,
+        "aten.permute.default": 4,
+        "aten.clone.default": 1,
+        "aten.linear.default": 6,
+        "aten.add.Tensor": 2,
+        "aten.native_layer_norm.default": 2,
+        "aten.gelu.default": 1
+      },
+      "modules": [
+        "transformer.layer.1.attention",
+        "transformer.layer.1.attention.out_lin",
+        "transformer.layer.1",
+        "transformer.layer.1.sa_layer_norm",
+        "transformer.layer.1.ffn.lin1",
+        "transformer.layer.1.ffn.activation",
+        "transformer.layer.1.ffn.lin2",
+        "transformer.layer.1.output_layer_norm",
+        "transformer.layer.2.attention.q_lin",
+        "transformer.layer.2.attention",
+        "transformer.layer.2.attention.k_lin",
+        "transformer.layer.2.attention.v_lin"
+      ]
+    },
+    {
+      "name": "inline",
+      "backend": "pytorch",
+      "n_ops": 1,
+      "ops": {
+        "aten.scaled_dot_product_attention.default": 1
+      },
+      "modules": [
+        "transformer.layer.2.attention"
+      ]
+    },
+    {
+      "name": "_run_on_acc_3",
+      "backend": "tensorrt",
+      "n_ops": 21,
+      "ops": {
+        "aten._reshape_copy.default": 5,
+        "aten.permute.default": 4,
+        "aten.clone.default": 1,
+        "aten.linear.default": 6,
+        "aten.add.Tensor": 2,
+        "aten.native_layer_norm.default": 2,
+        "aten.gelu.default": 1
+      },
+      "modules": [
+        "transformer.layer.2.attention",
+        "transformer.layer.2.attention.out_lin",
+        "transformer.layer.2",
+        "transformer.layer.2.sa_layer_norm",
+        "transformer.layer.2.ffn.lin1",
+        "transformer.layer.2.ffn.activation",
+        "transformer.layer.2.ffn.lin2",
+        "transformer.layer.2.output_layer_norm",
+        "transformer.layer.3.attention.q_lin",
+        "transformer.layer.3.attention",
+        "transformer.layer.3.attention.k_lin",
+        "transformer.layer.3.attention.v_lin"
+      ]
+    },
+    {
+      "name": "inline",
+      "backend": "pytorch",
+      "n_ops": 1,
+      "ops": {
+        "aten.scaled_dot_product_attention.default": 1
+      },
+      "modules": [
+        "transformer.layer.3.attention"
+      ]
+    },
+    {
+      "name": "_run_on_acc_2",
+      "backend": "tensorrt",
+      "n_ops": 21,
+      "ops": {
+        "aten._reshape_copy.default": 5,
+        "aten.permute.default": 4,
+        "aten.clone.default": 1,
+        "aten.linear.default": 6,
+        "aten.add.Tensor": 2,
+        "aten.native_layer_norm.default": 2,
+        "aten.gelu.default": 1
+      },
+      "modules": [
+        "transformer.layer.3.attention",
+        "transformer.layer.3.attention.out_lin",
+        "transformer.layer.3",
+        "transformer.layer.3.sa_layer_norm",
+        "transformer.layer.3.ffn.lin1",
+        "transformer.layer.3.ffn.activation",
+        "transformer.layer.3.ffn.lin2",
+        "transformer.layer.3.output_layer_norm",
+        "transformer.layer.4.attention.q_lin",
+        "transformer.layer.4.attention",
+        "transformer.layer.4.attention.k_lin",
+        "transformer.layer.4.attention.v_lin"
+      ]
+    },
+    {
+      "name": "inline",
+      "backend": "pytorch",
+      "n_ops": 1,
+      "ops": {
+        "aten.scaled_dot_product_attention.default": 1
+      },
+      "modules": [
+        "transformer.layer.4.attention"
+      ]
+    },
+    {
+      "name": "_run_on_acc_1",
+      "backend": "tensorrt",
+      "n_ops": 21,
+      "ops": {
+        "aten._reshape_copy.default": 5,
+        "aten.permute.default": 4,
+        "aten.clone.default": 1,
+        "aten.linear.default": 6,
+        "aten.add.Tensor": 2,
+        "aten.native_layer_norm.default": 2,
+        "aten.gelu.default": 1
+      },
+      "modules": [
+        "transformer.layer.4.attention",
+        "transformer.layer.4.attention.out_lin",
+        "transformer.layer.4",
+        "transformer.layer.4.sa_layer_norm",
+        "transformer.layer.4.ffn.lin1",
+        "transformer.layer.4.ffn.activation",
+        "transformer.layer.4.ffn.lin2",
+        "transformer.layer.4.output_layer_norm",
+        "transformer.layer.5.attention.q_lin",
+        "transformer.layer.5.attention",
+        "transformer.layer.5.attention.k_lin",
+        "transformer.layer.5.attention.v_lin"
+      ]
+    },
+    {
+      "name": "inline",
+      "backend": "pytorch",
+      "n_ops": 1,
+      "ops": {
+        "aten.scaled_dot_product_attention.default": 1
+      },
+      "modules": [
+        "transformer.layer.5.attention"
+      ]
+    },
+    {
+      "name": "_run_on_acc_0",
+      "backend": "tensorrt",
+      "n_ops": 12,
+      "ops": {
+        "aten._reshape_copy.default": 2,
+        "aten.permute.default": 1,
+        "aten.clone.default": 1,
+        "aten.linear.default": 3,
+        "aten.add.Tensor": 2,
+        "aten.native_layer_norm.default": 2,
+        "aten.gelu.default": 1
+      },
+      "modules": [
+        "transformer.layer.5.attention",
+        "transformer.layer.5.attention.out_lin",
+        "transformer.layer.5",
+        "transformer.layer.5.sa_layer_norm",
+        "transformer.layer.5.ffn.lin1",
+        "transformer.layer.5.ffn.activation",
+        "transformer.layer.5.ffn.lin2",
+        "transformer.layer.5.output_layer_norm"
+      ]
+    }
+  ]
+}

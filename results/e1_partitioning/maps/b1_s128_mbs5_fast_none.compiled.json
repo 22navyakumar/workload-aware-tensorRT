@@ -1,0 +1,17 @@
+{
+  "n_trt_regions": 1,
+  "n_torch_regions": 0,
+  "n_boundaries": 0,
+  "n_trt_ops": null,
+  "n_torch_ops": 0,
+  "fallback_ops": {},
+  "regions": [
+    {
+      "name": "_run_on_acc_0",
+      "backend": "tensorrt",
+      "n_ops": null,
+      "ops": null,
+      "modules": []
+    }
+  ]
+}

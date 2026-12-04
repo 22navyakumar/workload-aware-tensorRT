@@ -1,6 +1,8 @@
-torch
-torch-tensorrt
-transformers
+# Pinned to the stack E1 ran on (configs/environment.md): A100 40GB, driver 610.43, CUDA 13.2, Python 3.14.
+torch==2.15.0
+torch-tensorrt==2.15.0
+tensorrt==11.4.0.106
+transformers==5.25.0
 numpy
 pandas
 matplotlib
