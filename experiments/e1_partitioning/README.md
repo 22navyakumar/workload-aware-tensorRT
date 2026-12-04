@@ -11,7 +11,7 @@ Uses the shared harness (`harness/`) and `configs/workloads.yaml`; E1-only setti
 
 | Phase | What | Script | Output |
 |---|---|---|---|
-| 0 | Environment on NYU HPC, version check | `hpc/setup_env.sh`, `hpc/check_env.py` | `configs/environment.md` |
+| 0 | Environment on NYU HPC, version check | `hpc/setup_env.sh`, `hpc/check_env.py` | `environment.md` |
 | 1 | Baselines: eager vs default Torch-TensorRT | `run_baseline.py` | `baseline.csv` |
 | 2 | Partition maps (TRT / PyTorch regions, fallback ops and locations) | `partition_map.py` | `maps/*.json`, `maps/*.txt` |
 | 3 | Sweep `min_block_size` × partitioner (fast / global) × forced fallbacks | `sweep.py` | `sweep.csv`, `maps/` |
@@ -33,7 +33,7 @@ bash hpc/setup_env.sh
 exit
 
 mkdir -p logs
-PHASE=env sbatch hpc/e1.sbatch        # GPU check, fills configs/environment.md
+PHASE=env sbatch hpc/e1.sbatch        # GPU check, writes results/e1_partitioning/environment.md
 PHASE=baseline sbatch hpc/e1.sbatch   # Phase 1
 PHASE=map sbatch hpc/e1.sbatch        # Phase 2, default setting
 PHASE=sweep sbatch hpc/e1.sbatch      # Phase 3, reference workload (resubmit to resume)

@@ -18,7 +18,7 @@ def main():
     parser.add_argument("--batch", type=int, default=ref_wl["batch"])
     parser.add_argument("--seq-len", type=int, default=ref_wl["seq_len"])
     args = parser.parse_args()
-    bench_kw = dict(warmup=shared["warmup_iters"], iters=shared["timed_iters"])
+    bench_kw = dict(warmup=shared["warmup_iters"], iters=shared["timed_iters"], settle_s=shared.get("settle_s", 0.0))
 
     model = build_model(shared)
     inputs = build_inputs(model, args.batch, args.seq_len)

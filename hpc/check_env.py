@@ -1,6 +1,6 @@
 """Phase 0 smoke test: print versions, check the GPU, and confirm TensorRT can compile.
 
-Usage:  python hpc/check_env.py [--write]   (--write fills in configs/environment.md)
+Usage:  python hpc/check_env.py [--write PATH]   (--write records the versions in PATH)
 """
 import argparse
 import platform
@@ -25,7 +25,7 @@ def driver_version():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--write", action="store_true", help="fill in configs/environment.md")
+    parser.add_argument("--write", type=Path, help="record the versions in this file")
     args = parser.parse_args()
 
     assert torch.cuda.is_available(), "No GPU visible: run on a GPU node and pass --nv to apptainer."
@@ -56,8 +56,9 @@ def main():
     if args.write:
         lines = ["# Environment (recorded by hpc/check_env.py)"]
         lines += [f"- {key}: {value}" for key, value in info.items()]
-        (ROOT / "configs" / "environment.md").write_text("\n".join(lines) + "\n")
-        print("Wrote configs/environment.md")
+        args.write.parent.mkdir(parents=True, exist_ok=True)
+        args.write.write_text("\n".join(lines) + "\n")
+        print(f"Wrote {args.write}")
 
 
 if __name__ == "__main__":

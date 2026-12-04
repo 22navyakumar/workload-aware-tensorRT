@@ -86,7 +86,7 @@ def main():
     args = parser.parse_args()
 
     shared, e1 = load_configs()
-    bench_kw = dict(warmup=shared["warmup_iters"], iters=shared["timed_iters"])
+    bench_kw = dict(warmup=shared["warmup_iters"], iters=shared["timed_iters"], settle_s=shared.get("settle_s", 0.0))
     workloads = [e1["reference_workload"]] + (e1["extra_workloads"] if args.extra else [])
     if args.fresh and SWEEP_CSV.exists():
         SWEEP_CSV.unlink()

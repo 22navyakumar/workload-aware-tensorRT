@@ -12,9 +12,10 @@ sys.path.insert(0, str(ROOT))
 
 import torch  # noqa: E402
 
-from harness.bench import benchmark  # noqa: E402,F401  (re-exported for the phase scripts)
+from harness.bench import benchmark as _benchmark  # noqa: E402
 from harness.compile import compile_trt  # noqa: E402
 from harness.model import LastHiddenState, load_model, make_inputs  # noqa: E402
+from harness.sweep import settle  # noqa: E402
 
 RESULTS = ROOT / "results" / "e1_partitioning"
 MAPS = RESULTS / "maps"
@@ -26,6 +27,12 @@ def load_configs():
     shared = yaml.safe_load((ROOT / "configs" / "workloads.yaml").read_text())
     e1 = yaml.safe_load((Path(__file__).parent / "e1_config.yaml").read_text())
     return shared, e1
+
+
+def benchmark(fn, inputs, warmup=20, iters=100, settle_s=0.0):
+    """harness.bench.benchmark, after keeping the GPU busy for settle_s seconds (see harness.sweep.settle)."""
+    settle(fn, inputs, settle_s)
+    return _benchmark(fn, inputs, warmup=warmup, iters=iters)
 
 
 def build_model(shared):
