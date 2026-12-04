@@ -4,6 +4,8 @@
 
 **Deliverable:** Partition maps and latency vs. compiler settings.
 
+**Results and findings:** [`results/e1_partitioning/README.md`](../../results/e1_partitioning/README.md).
+
 Uses the shared harness (`harness/`) and `configs/workloads.yaml`; E1-only settings are in
 [`e1_config.yaml`](e1_config.yaml). All outputs go to `results/e1_partitioning/`.
 

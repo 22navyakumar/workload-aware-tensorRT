@@ -23,7 +23,7 @@
         "aten.scaled_dot_product_attention.default": 1
       },
       "modules": [
-        "transformer.layer.0.attention"
+        "transformer"
       ]
     },
     {
@@ -41,7 +41,7 @@
         "aten.scaled_dot_product_attention.default": 1
       },
       "modules": [
-        "transformer.layer.1.attention"
+        "transformer"
       ]
     },
     {
@@ -59,7 +59,7 @@
         "aten.scaled_dot_product_attention.default": 1
       },
       "modules": [
-        "transformer.layer.2.attention"
+        "transformer"
       ]
     },
     {
@@ -77,7 +77,7 @@
         "aten.scaled_dot_product_attention.default": 1
       },
       "modules": [
-        "transformer.layer.3.attention"
+        "transformer"
       ]
     },
     {
@@ -95,7 +95,7 @@
         "aten.scaled_dot_product_attention.default": 1
       },
       "modules": [
-        "transformer.layer.4.attention"
+        "transformer"
       ]
     },
     {
@@ -113,7 +113,7 @@
         "aten.scaled_dot_product_attention.default": 1
       },
       "modules": [
-        "transformer.layer.5.attention"
+        "transformer"
       ]
     },
     {

@@ -2,7 +2,7 @@
   "n_trt_regions": 6,
   "n_torch_regions": 6,
   "n_boundaries": 11,
-  "n_trt_ops": 146,
+  "n_trt_ops": 118,
   "n_torch_ops": 9,
   "fallback_ops": {
     "aten.gelu.default": 6,
@@ -14,23 +14,19 @@
     {
       "name": "_run_on_acc_0",
       "backend": "tensorrt",
-      "n_ops": 41,
+      "n_ops": 23,
       "ops": {
         "aten.embedding.default": 1,
-        "aten.add.Tensor": 4,
+        "aten.add.Tensor": 2,
         "aten.native_layer_norm.default": 2,
         "aten._to_copy.default": 1,
-        "aten.arange.start_step": 3,
-        "aten.unsqueeze.default": 9,
-        "aten.ge.Scalar": 1,
-        "aten.bitwise_and.Tensor": 2,
         "aten.index.Tensor": 1,
+        "aten.bitwise_and.Tensor": 1,
         "aten.expand.default": 1,
         "aten.linear.default": 5,
-        "aten._reshape_copy.default": 5,
+        "aten._reshape_copy.default": 4,
         "aten.permute.default": 4,
-        "aten.scaled_dot_product_attention.default": 1,
-        "aten.clone.default": 1
+        "aten.scaled_dot_product_attention.default": 1
       },
       "modules": [
         "embeddings.word_embeddings",
@@ -55,21 +51,20 @@
         "aten.gelu.default": 1
       },
       "modules": [
-        "transformer.layer.0.ffn.activation"
+        "transformer.layer.0.ffn"
       ]
     },
     {
       "name": "_run_on_acc_2",
       "backend": "tensorrt",
-      "n_ops": 21,
+      "n_ops": 19,
       "ops": {
         "aten.linear.default": 6,
         "aten.add.Tensor": 2,
         "aten.native_layer_norm.default": 2,
-        "aten._reshape_copy.default": 5,
+        "aten._reshape_copy.default": 4,
         "aten.permute.default": 4,
-        "aten.scaled_dot_product_attention.default": 1,
-        "aten.clone.default": 1
+        "aten.scaled_dot_product_attention.default": 1
       },
       "modules": [
         "transformer.layer.0.ffn.lin2",
@@ -93,21 +88,20 @@
         "aten.gelu.default": 1
       },
       "modules": [
-        "transformer.layer.1.ffn.activation"
+        "transformer.layer.1.ffn"
       ]
     },
     {
       "name": "_run_on_acc_4",
       "backend": "tensorrt",
-      "n_ops": 21,
+      "n_ops": 19,
       "ops": {
         "aten.linear.default": 6,
         "aten.add.Tensor": 2,
         "aten.native_layer_norm.default": 2,
-        "aten._reshape_copy.default": 5,
+        "aten._reshape_copy.default": 4,
         "aten.permute.default": 4,
-        "aten.scaled_dot_product_attention.default": 1,
-        "aten.clone.default": 1
+        "aten.scaled_dot_product_attention.default": 1
       },
       "modules": [
         "transformer.layer.1.ffn.lin2",
@@ -131,21 +125,20 @@
         "aten.gelu.default": 1
       },
       "modules": [
-        "transformer.layer.2.ffn.activation"
+        "transformer.layer.2.ffn"
       ]
     },
     {
       "name": "_run_on_acc_6",
       "backend": "tensorrt",
-      "n_ops": 21,
+      "n_ops": 19,
       "ops": {
         "aten.linear.default": 6,
         "aten.add.Tensor": 2,
         "aten.native_layer_norm.default": 2,
-        "aten._reshape_copy.default": 5,
+        "aten._reshape_copy.default": 4,
         "aten.permute.default": 4,
-        "aten.scaled_dot_product_attention.default": 1,
-        "aten.clone.default": 1
+        "aten.scaled_dot_product_attention.default": 1
       },
       "modules": [
         "transformer.layer.2.ffn.lin2",
@@ -169,21 +162,20 @@
         "aten.gelu.default": 1
       },
       "modules": [
-        "transformer.layer.3.ffn.activation"
+        "transformer.layer.3.ffn"
       ]
     },
     {
       "name": "_run_on_acc_8",
       "backend": "tensorrt",
-      "n_ops": 21,
+      "n_ops": 19,
       "ops": {
         "aten.linear.default": 6,
         "aten.add.Tensor": 2,
         "aten.native_layer_norm.default": 2,
-        "aten._reshape_copy.default": 5,
+        "aten._reshape_copy.default": 4,
         "aten.permute.default": 4,
-        "aten.scaled_dot_product_attention.default": 1,
-        "aten.clone.default": 1
+        "aten.scaled_dot_product_attention.default": 1
       },
       "modules": [
         "transformer.layer.3.ffn.lin2",
@@ -207,21 +199,20 @@
         "aten.gelu.default": 1
       },
       "modules": [
-        "transformer.layer.4.ffn.activation"
+        "transformer.layer.4.ffn"
       ]
     },
     {
       "name": "_run_on_acc_10",
       "backend": "tensorrt",
-      "n_ops": 21,
+      "n_ops": 19,
       "ops": {
         "aten.linear.default": 6,
         "aten.add.Tensor": 2,
         "aten.native_layer_norm.default": 2,
-        "aten._reshape_copy.default": 5,
+        "aten._reshape_copy.default": 4,
         "aten.permute.default": 4,
-        "aten.scaled_dot_product_attention.default": 1,
-        "aten.clone.default": 1
+        "aten.scaled_dot_product_attention.default": 1
       },
       "modules": [
         "transformer.layer.4.ffn.lin2",
@@ -248,10 +239,9 @@
         "aten.native_layer_norm.default": 1
       },
       "modules": [
-        "transformer.layer.5.ffn.activation",
-        "transformer.layer.5.ffn.lin2",
-        "transformer.layer.5",
-        "transformer.layer.5.output_layer_norm"
+        "transformer.layer.5.ffn",
+        "transformer",
+        "transformer.layer.5"
       ]
     }
   ]

@@ -26,7 +26,7 @@
         "aten.gelu.default": 1
       },
       "modules": [
-        "transformer.layer.0.ffn.activation"
+        "transformer.layer.0"
       ]
     },
     {
@@ -44,7 +44,7 @@
         "aten.gelu.default": 1
       },
       "modules": [
-        "transformer.layer.1.ffn.activation"
+        "transformer.layer.1"
       ]
     },
     {
@@ -62,7 +62,7 @@
         "aten.gelu.default": 1
       },
       "modules": [
-        "transformer.layer.2.ffn.activation"
+        "transformer.layer.2"
       ]
     },
     {
@@ -80,7 +80,7 @@
         "aten.gelu.default": 1
       },
       "modules": [
-        "transformer.layer.3.ffn.activation"
+        "transformer.layer.3"
       ]
     },
     {
@@ -98,7 +98,7 @@
         "aten.gelu.default": 1
       },
       "modules": [
-        "transformer.layer.4.ffn.activation"
+        "transformer.layer.4"
       ]
     },
     {
@@ -119,10 +119,9 @@
         "aten.native_layer_norm.default": 1
       },
       "modules": [
-        "transformer.layer.5.ffn.activation",
-        "transformer.layer.5.ffn.lin2",
-        "transformer.layer.5",
-        "transformer.layer.5.output_layer_norm"
+        "transformer.layer.5.ffn",
+        "transformer",
+        "transformer.layer.5"
       ]
     }
   ]
