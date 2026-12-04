@@ -23,6 +23,8 @@ We are **not** building a new compiler. Full proposal: [`docs/proposal.pdf`](doc
 
 All experiments share the same model, GPU, software versions, and the benchmark harness in `harness/`.
 
+The [working paper draft](report/e3_e4_draft.pdf) brings together Demetri’s GPU profiling and Tanish’s selector evaluation. The [E3 paper section and presentation slides](report/e3/README.md) are also available separately.
+
 ## Evaluation
 Baselines: PyTorch eager, default Torch-TensorRT, one fixed tuned config, our workload-aware selector,
 and the best tested config (upper bound).

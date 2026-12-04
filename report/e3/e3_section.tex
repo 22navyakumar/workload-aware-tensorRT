@@ -1,0 +1,85 @@
+% The team preamble needs graphicx and booktabs.
+\providecommand{\EThreeFigDir}{figures}
+
+\section{GPU Bottleneck Analysis}
+\label{sec:e3-profiling}
+
+We measured how much time the GPU spends waiting between operations when
+Torch-TensorRT splits a model into several engines. The default compiler
+built one engine for the full DistilBERT encoder at both input sizes.
+To introduce a controlled split, we assigned GELU, an activation used in
+each of the six transformer layers, to PyTorch. The result was six TensorRT
+engines interleaved with six PyTorch blocks, all on the same GPU. The last
+PyTorch block also contained a linear operation, an addition and layer
+normalization, so the comparison measures the cost of the resulting partition
+as a whole.
+
+\subsection{Matched runs on the A100}
+Each comparison used one NYU Burst A100-SXM4-40GB, identical FP16 weights
+and inputs, and a minimum TensorRT block size of five. We timed isolated
+requests after warm-up and report the median of five repeat medians, each
+over 100 requests. We then captured ten synchronized requests per
+configuration with PyTorch Profiler and ten with Nsight Systems in separate
+processes. Outputs in all runs had cosine similarity above 0.99999 with
+eager PyTorch on the tested inputs.
+
+\begin{table}[t]
+\centering
+\caption{Median latency with profiling off. Shape is batch size by tokens
+per sequence. Each pair shares one GPU allocation.}
+\label{tab:e3-latency}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Shape & Configuration & Latency (ms) & Kernels$^{a}$ \\
+\midrule
+$1\times128$ & Default & 0.583 & 68 \\
+             & Forced GELU & 1.808 & 116 \\
+\addlinespace
+$16\times512$ & Default & 5.271 & 68 \\
+              & Forced GELU & 6.013 & 115 \\
+\addlinespace
+$1\times128$ & Forced GELU, graphs off & 1.807 & 116 \\
+             & Forced GELU, graphs on & 0.560 & 116 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize $^{a}$Median kernels per request in the separate Nsight capture.}
+\end{table}
+
+\subsection{The cost of the split depends on the input}
+At $1\times128$, the split made inference take $3.10\times$ as long
+(Table~\ref{tab:e3-latency}). We matched each kernel to its host launch
+using the CUDA correlation ID. In the forced build, the median time between
+kernels was 1.852~ms. Of that gap time, the median spent waiting for the
+CPU to enter the next launch call was 1.423~ms, compared with 0.002~ms for
+the default build. Fig.~\ref{fig:e3-timelines}(a) shows the resulting gaps.
+
+At $16\times512$, the split added 0.742~ms per batch, or 14.1\%. A kernel
+was running for about 90\% of the traced request in both builds, compared
+with 23\% for the small forced build. At the large shape, the CPU had already
+entered the next launch call whenever a gap opened between kernels.
+The forced build also spent more time executing kernels, 5.529~ms versus
+4.892~ms. The profiled durations describe where time went during tracing.
+Table~\ref{tab:e3-latency} gives the independently measured latency.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{\EThreeFigDir/kernel_timelines.pdf}
+\caption{GPU activity at $1\times128$. Each row shows the request closest
+to its configuration's median traced duration. The two panels come from
+separate matched runs and use the same time scale.}
+\label{fig:e3-timelines}
+\end{figure}
+
+\subsection{Replaying the same partition}
+We kept the forced partition at $1\times128$ and enabled CUDA Graphs,
+which let the CPU submit a previously recorded sequence of operations in
+one call. All ten requests executed 116 kernels with either setting.
+Replay replaced 116 individual CPU kernel launches per request with one
+graph launch. The median sum of gaps between kernels fell from 2.001~ms
+to 0.006~ms in Nsight (Fig.~\ref{fig:e3-timelines}(b)). With profiling
+off, latency fell from 1.807 to 0.560~ms, a 69.0\% reduction.
+This links the small-input penalty to how the CPU submits the work.
+The measured split was deliberately induced. A model that falls back to
+PyTorch naturally would require its own trace.

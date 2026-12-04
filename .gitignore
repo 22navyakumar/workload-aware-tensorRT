@@ -8,4 +8,13 @@ __pycache__/
 *.qdrep
 *.sqlite
 results/traces/
+slurm-*.out
 logs/
+.DS_Store
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.log
+*.out

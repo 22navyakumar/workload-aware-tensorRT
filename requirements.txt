@@ -1,10 +1,9 @@
-# Pinned to the stack E1 ran on (configs/environment.md): A100 40GB, driver 610.43, CUDA 13.2, Python 3.14.
-torch==2.15.0
-torch-tensorrt==2.15.0
-tensorrt==11.4.0.106
-transformers==5.25.0
+# Team stack (configs/environment.md). torch-tensorrt pins the matching torch (2.14.1) and tensorrt (11.1.0.106).
+torch-tensorrt==2.14.0
+transformers==5.22.2
 numpy
 pandas
 matplotlib
 scikit-learn
 pyyaml
+scipy
