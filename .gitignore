@@ -9,6 +9,8 @@ __pycache__/
 *.sqlite
 results/traces/
 slurm-*.out
+logs/
+.DS_Store
 
 # LaTeX build files
 *.aux

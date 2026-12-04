@@ -1,0 +1,30 @@
+# E1-only settings. Model, precision, iteration counts and min_block_size values come from
+# configs/workloads.yaml so every experiment stays consistent.
+
+# Main shape for the partitioning study (Phases 1-3).
+reference_workload: {batch: 1, seq_len: 128}
+
+# Extra shapes to check whether E1's conclusions hold at larger sizes (Phase 3, --extra).
+extra_workloads:
+  - {batch: 16, seq_len: 512}
+
+# The default Torch-TensorRT setting (the "default TRT" baseline).
+default_setting: {min_block_size: 5, strategy: fast, forced: none}
+
+# Partitioning strategies: name -> kwargs passed to torch_tensorrt.compile.
+strategies:
+  fast: {use_fast_partitioner: true}      # adjacency-based fast partitioner (TRT default)
+  global: {use_fast_partitioner: false}   # global partitioner: fewer, larger TRT blocks
+
+# Deliberately forced PyTorch fallbacks: name -> aten ops kept out of TensorRT.
+# Op names must match the lowered graph; check results/e1_partitioning/maps/*.json for the real ones.
+# An op missing from the graph has no effect, and the partition map will show that.
+forced_fallbacks:
+  none: []
+  gelu: [aten.gelu.default]
+  # Attention is one fused SDPA op in this graph; aten._softmax.default never appears, so forcing it did nothing.
+  attention: [aten.scaled_dot_product_attention.default]
+  layernorm: [aten.native_layer_norm.default]
+
+# Forced fallbacks are only swept at these min_block_size values, to keep the grid small.
+forced_fallback_min_block_sizes: [1, 5]

@@ -1,6 +1,6 @@
-torch
-torch-tensorrt
-transformers
+# Team stack (configs/environment.md). torch-tensorrt pins the matching torch (2.14.1) and tensorrt (11.1.0.106).
+torch-tensorrt==2.14.0
+transformers==5.22.2
 numpy
 pandas
 matplotlib
