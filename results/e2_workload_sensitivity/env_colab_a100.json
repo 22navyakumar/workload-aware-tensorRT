@@ -1,0 +1,10 @@
+{
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "driver": "580.82.07",
+  "torch": "2.14.1+cu130",
+  "torch_tensorrt": "2.14.0",
+  "tensorrt": "11.1.0.106",
+  "transformers": "5.22.2",
+  "python": "3.13.16",
+  "run": "Google Colab, 2026-12-04"
+}
