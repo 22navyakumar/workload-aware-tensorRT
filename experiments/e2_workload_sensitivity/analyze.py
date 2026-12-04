@@ -1,8 +1,13 @@
 """E2 analysis: which configuration wins each (batch, seq_len) cell, and does it vary?
 
-    python experiments/e2_workload_sensitivity/analyze.py results/e2_workload_sensitivity/sweep_proxy.csv
+Shared TensorRT sweep (harness/sweep.py schema, one analysis per scenario):
+    python experiments/e2_workload_sensitivity/analyze.py --shared results/sweep/sweep.csv \
+        --label hpc_a100 --env results/e2_workload_sensitivity/env_hpc_a100.json
+  -> results/e2_workload_sensitivity/<label>_summary.json and <label>_<scenario>_*.png
 
-Writes next to the CSV:  <stem>_summary.json, <stem>_best_config.png, <stem>_slowdown.png
+Stand-in sweep (experiments/e2_workload_sensitivity/sweep.py schema):
+    python experiments/e2_workload_sensitivity/analyze.py results/e2_workload_sensitivity/sweep_proxy.csv
+  -> next to the CSV: <stem>_summary.json, <stem>_best_config.png, <stem>_slowdown.png
 
 Tie rule. A config is *tied* with the cell's fastest config when its median is
 within max(spread of either config across repeats, 1% of the best median).
@@ -23,12 +28,15 @@ import pandas as pd
 
 REL_FLOOR = 0.01  # 1% — below this no difference is reported as real
 BASELINE = "eager"
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def aggregate(df: pd.DataFrame) -> pd.DataFrame:
     ok = df[df["status"] == "ok"].copy()
     g = ok.groupby(["config", "batch", "seq_len"])
+    extra = {"min_cos_sim": ("cos_sim", "min")} if "cos_sim" in ok else {}
     agg = g.agg(
+        **extra,
         median_ms=("median_ms", "median"),
         lo_ms=("median_ms", "min"),
         hi_ms=("median_ms", "max"),
@@ -217,6 +225,90 @@ def plot_slowdown(agg, path, title):
     fig.tight_layout(); fig.savefig(path); plt.close(fig)
 
 
+def summarize(df: pd.DataFrame, skipped, env: dict) -> dict:
+    agg = aggregate(df)
+    win = winners(agg)
+    reg = regret(agg, win)
+    failures = df[~df["status"].isin(["ok", "exceeds_model_max"])][["config", "batch", "seq_len", "status", "error"]]
+    return {
+        "environment": env,
+        "verdict": verdict(win, reg),
+        "winners": win.to_dict(orient="records"),
+        "regret": reg.to_dict(orient="records"),
+        "aggregate": agg.drop(columns=["lo_ms", "hi_ms"]).to_dict(orient="records"),
+        "skipped_shapes": [list(x) for x in skipped],
+        "failures": failures.fillna("").to_dict(orient="records"),
+        "tie_rule": f"tied if gap <= max(interquartile range of either config's repeat medians, {REL_FLOOR:.0%} of the best median)",
+    }
+
+
+# ------------------------------------------------- shared sweep (harness/sweep.py)
+CONTROL_SCENARIO = "control"  # same settings as the default, built twice: build noise, not a choice
+
+
+def load_shared(path) -> pd.DataFrame:
+    """harness/sweep.py CSV -> this module's column names, grid shapes only."""
+    df = pd.read_csv(path)
+    df = df[df["split"] == "grid"].rename(columns={
+        "config_id": "config", "compile_s": "build_s",
+        "n_trt_blocks": "accel_regions", "n_torch_blocks": "eager_regions"})
+    df["status"] = df["status"].replace({"error": "build_error"})
+    df["cudagraphs"] = df["settings"].fillna("{}").map(lambda t: bool(json.loads(t).get("cudagraphs", False)))
+    return df
+
+
+VIEWS = {
+    # Every config in the scenario, CUDA Graphs variants included.
+    "all": lambda d: d,
+    # Partition and build settings only. CUDA Graphs is a runtime wrapper that wins almost
+    # everywhere and hides which min_block_size / partitioner is best underneath it.
+    "no_cudagraphs": lambda d: d[~d["cudagraphs"]],
+}
+
+
+def scenario_frames(df: pd.DataFrame) -> dict:
+    """{scenario: {view: rows a selector may choose between}}; eager (scenario 'all') joins every one."""
+    names = sorted(set(df["scenario"]) - {"all", CONTROL_SCENARIO})
+    return {s: {v: f(df[df["scenario"].isin([s, "all"])]) for v, f in VIEWS.items()} for s in names}
+
+
+def build_noise(df: pd.DataFrame) -> dict | None:
+    """Gap between the default and its rebuild: how far one config moves between two builds."""
+    ctrl = df[(df["scenario"] == CONTROL_SCENARIO) & (df["status"] == "ok")]
+    if ctrl.empty:
+        return None
+    base = df[(df["config"] == "trt_default") & (df["status"] == "ok")]
+    a = ctrl.groupby(["batch", "seq_len"])["median_ms"].median()
+    b = base.groupby(["batch", "seq_len"])["median_ms"].median()
+    gap = ((a / b) - 1).abs().dropna() * 100
+    return {"config": str(ctrl["config"].iloc[0]), "cells": int(len(gap)),
+            "median_gap_pct": float(gap.median()), "max_gap_pct": float(gap.max())}
+
+
+def analyze_shared(csv_path: Path, label: str, env: dict, out_dir: Path, grid: list) -> dict:
+    df = load_shared(csv_path)
+    present = set(map(tuple, df[["batch", "seq_len"]].drop_duplicates().itertuples(index=False)))
+    skipped = sorted(set(grid) - present)
+    env = {"family": "trt", **env,
+           "hosts": sorted(df["host"].dropna().astype(str).unique()) if "host" in df else [],
+           "model": str(df["model"].iloc[0]), "precision": str(df["precision"].iloc[0])}
+    out = {"label": label, "source_csv": str(csv_path), "environment": env,
+           "build_noise": build_noise(df), "scenarios": {}}
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name, views in scenario_frames(df).items():
+        out["scenarios"][name] = {}
+        for view, frame in views.items():
+            s = summarize(frame, skipped, env)
+            out["scenarios"][name][view] = s
+            tag = f"E2 · {label} · {name} · {view}"
+            stem = f"{label}_{name}_{view}"
+            plot_best(pd.DataFrame(s["winners"]), set(skipped), out_dir / f"{stem}_best_config.png",
+                      f"{tag} — best config per workload")
+            plot_slowdown(aggregate(frame), out_dir / f"{stem}_slowdown.png", tag)
+    (out_dir / f"{label}_summary.json").write_text(json.dumps(out, indent=2, default=_jsonable) + "\n")
+    return out
+
+
 def analyze(csv_path: Path) -> dict:
     df = pd.read_csv(csv_path)
     agg = aggregate(df)
@@ -254,7 +346,28 @@ def _jsonable(o):
     raise TypeError(type(o))
 
 
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("csv", nargs="*", help="stand-in CSVs (sweep.py schema)")
+    ap.add_argument("--shared", type=Path, help="harness/sweep.py CSV")
+    ap.add_argument("--label", help="run name for the shared sweep, e.g. hpc_a100 or colab_a100")
+    ap.add_argument("--env", type=Path, help="JSON describing the machine the shared sweep ran on")
+    ap.add_argument("--out-dir", type=Path, default=ROOT / "results/e2_workload_sensitivity")
+    a = ap.parse_args(argv)
+    if a.shared:
+        sys.path.insert(0, str(ROOT))
+        from harness import configs as cfgmod
+        grid = cfgmod.grid_workloads(cfgmod.load_spec())
+        env = json.loads(a.env.read_text()) if a.env else {}
+        out = analyze_shared(a.shared, a.label or a.shared.stem, env, a.out_dir, grid)
+        for name, views in out["scenarios"].items():
+            for view, s in views.items():
+                print(name, view, json.dumps(s["verdict"]))
+        print("build noise:", out["build_noise"])
+    for p in a.csv:
+        print(json.dumps(analyze(Path(p))["verdict"], indent=2))
+
+
 if __name__ == "__main__":
-    for p in sys.argv[1:] or ["results/e2_workload_sensitivity/sweep_proxy.csv"]:
-        s = analyze(Path(p))
-        print(json.dumps(s["verdict"], indent=2))
+    main()

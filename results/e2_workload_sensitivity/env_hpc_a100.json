@@ -1,0 +1,11 @@
+{
+  "run": "NYU HPC, job 29729 (sweep by Tanish, 2026-11-12)",
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "driver": "610.43.02",
+  "torch": "2.14.1+cu130",
+  "torch_tensorrt": "2.14.0",
+  "tensorrt": "11.1.0.106",
+  "transformers": "5.22.2",
+  "python": "3.14",
+  "source": "configs/environment.md"
+}
