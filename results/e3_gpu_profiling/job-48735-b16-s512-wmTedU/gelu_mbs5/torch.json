@@ -1,0 +1,156 @@
+{
+  "config_id": "gelu_mbs5",
+  "scenario": "break_gelu",
+  "settings": {
+    "min_block_size": 5,
+    "torch_executed_ops": [
+      "torch.ops.aten.gelu.default"
+    ]
+  },
+  "cudagraphs": false,
+  "model": "distilbert-base-uncased",
+  "precision": "torch.float16",
+  "batch": 16,
+  "seq_len": 512,
+  "seed": 0,
+  "iterations": 10,
+  "warmup_iters": 20,
+  "settle_s": 2.0,
+  "tool": "torch",
+  "partition": {
+    "n_trt_blocks": 6,
+    "n_torch_blocks": 6,
+    "blocks": [
+      {
+        "name": "_run_on_acc_0",
+        "kind": "trt",
+        "n_ops": null,
+        "ops": null
+      },
+      {
+        "name": "_run_on_gpu_1",
+        "kind": "torch",
+        "n_ops": 1,
+        "ops": {
+          "aten.gelu.default": 1
+        }
+      },
+      {
+        "name": "_run_on_acc_2",
+        "kind": "trt",
+        "n_ops": null,
+        "ops": null
+      },
+      {
+        "name": "_run_on_gpu_3",
+        "kind": "torch",
+        "n_ops": 1,
+        "ops": {
+          "aten.gelu.default": 1
+        }
+      },
+      {
+        "name": "_run_on_acc_4",
+        "kind": "trt",
+        "n_ops": null,
+        "ops": null
+      },
+      {
+        "name": "_run_on_gpu_5",
+        "kind": "torch",
+        "n_ops": 1,
+        "ops": {
+          "aten.gelu.default": 1
+        }
+      },
+      {
+        "name": "_run_on_acc_6",
+        "kind": "trt",
+        "n_ops": null,
+        "ops": null
+      },
+      {
+        "name": "_run_on_gpu_7",
+        "kind": "torch",
+        "n_ops": 1,
+        "ops": {
+          "aten.gelu.default": 1
+        }
+      },
+      {
+        "name": "_run_on_acc_8",
+        "kind": "trt",
+        "n_ops": null,
+        "ops": null
+      },
+      {
+        "name": "_run_on_gpu_9",
+        "kind": "torch",
+        "n_ops": 1,
+        "ops": {
+          "aten.gelu.default": 1
+        }
+      },
+      {
+        "name": "_run_on_acc_10",
+        "kind": "trt",
+        "n_ops": null,
+        "ops": null
+      },
+      {
+        "name": "_run_on_gpu_11",
+        "kind": "torch",
+        "n_ops": 4,
+        "ops": {
+          "aten.gelu.default": 1,
+          "aten.linear.default": 1,
+          "aten.add.Tensor": 1,
+          "aten.native_layer_norm.default": 1
+        }
+      }
+    ]
+  },
+  "max_abs_diff": 0.01171875,
+  "cos_sim": 0.9999963641166687,
+  "host": "b-19-23",
+  "job_id": "48735",
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "torch_tensorrt": "2.14.0",
+  "tensorrt": "11.1.0.106",
+  "transformers": "5.22.2",
+  "timed_iters_per_repeat": 100,
+  "timings": [
+    {
+      "median_ms": 6.008320093154907,
+      "p95_ms": 6.060031890869141,
+      "throughput_seq_per_s": 2662.9739680860716,
+      "peak_mem_mb": 273.62109375
+    },
+    {
+      "median_ms": 6.011391878128052,
+      "p95_ms": 6.067200183868408,
+      "throughput_seq_per_s": 2661.613204458466,
+      "peak_mem_mb": 273.62109375
+    },
+    {
+      "median_ms": 6.016511917114258,
+      "p95_ms": 6.080512046813965,
+      "throughput_seq_per_s": 2659.3481772199652,
+      "peak_mem_mb": 273.62109375
+    },
+    {
+      "median_ms": 6.028287887573242,
+      "p95_ms": 6.078464031219482,
+      "throughput_seq_per_s": 2654.153268456624,
+      "peak_mem_mb": 273.62109375
+    },
+    {
+      "median_ms": 6.012928009033203,
+      "p95_ms": 6.0641279220581055,
+      "throughput_seq_per_s": 2660.9332385093003,
+      "peak_mem_mb": 273.62109375
+    }
+  ]
+}

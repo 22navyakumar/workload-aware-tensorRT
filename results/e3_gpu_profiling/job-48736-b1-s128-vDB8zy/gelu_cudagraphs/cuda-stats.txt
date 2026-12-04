@@ -1,0 +1,48 @@
+Processing [/scratch/dsl418/trt/e3-gpu-profiling/results/e3_gpu_profiling/job-48736-b1-s128-vDB8zy/gelu_cudagraphs/inference.sqlite] with [/scratch/dsl418/trt/e3-nsight/opt/nvidia/nsight-systems-cli/2026.6.1/target-linux-x64/reports/cuda_api_sum.py]... 
+
+ ** CUDA API Summary (cuda_api_sum):
+
+ Time (%)  Total Time (ns)  Num Calls  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)            Name          
+ --------  ---------------  ---------  --------  --------  --------  --------  -----------  ------------------------
+     50.6          3822549         10  382254.9  353963.5    209634    838468     167374.1  cudaDeviceSynchronize   
+     35.5          2684631         10  268463.1  256814.5    211457    424599      59798.1  cudaGraphLaunch         
+      8.4           635810         30   21193.7   21105.0      8484     74769      12769.0  cudaMemcpyAsync         
+      2.2           169732         20    8486.6    4417.5      2666     64716      14093.3  cudaEventRecordWithFlags
+      1.0            78916         20    3945.8    2397.0      1884     30754       6346.0  cudaEventCreateWithFlags
+      1.0            75383         20    3769.2    3124.5      2595     13073       2347.5  cudaStreamWaitEvent     
+      0.7            55733         20    2786.7    1652.0      1231     22091       4572.9  cudaEventDestroy        
+      0.4            29915         40     747.9     623.5       401      3372        512.5  cudaStreamIsCapturing   
+      0.1             8535          1    8535.0    8535.0      8535      8535          0.0  cuProfilerStart         
+
+Processing [/scratch/dsl418/trt/e3-gpu-profiling/results/e3_gpu_profiling/job-48736-b1-s128-vDB8zy/gelu_cudagraphs/inference.sqlite] with [/scratch/dsl418/trt/e3-nsight/opt/nvidia/nsight-systems-cli/2026.6.1/target-linux-x64/reports/cuda_gpu_kern_sum.py]... 
+
+ ** CUDA GPU Kernel Summary (cuda_gpu_kern_sum):
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  --------  --------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+     14.0           633111         50   12662.2   12640.0     12480     12864        111.5  sm80_xmma_gemm_f16f16_f16f16_f16_nn_n_tilesize32x32x64_stage6_warpsize2x2x1_tensor16x8x16_execute_k…
+     12.6           569855         60    9497.6    9504.0      9184      9888        199.1  trt_ampere_h16816gemm_64x64_ldg8_relu_stages_64x5_nn_v1                                             
+     12.5           563478         60    9391.3    9231.5      8960     10463        415.2  sm80_xmma_gemm_f16f16_f16f32_f32_nn_n_tilesize64x64x64_stage4_warpsize2x2x1_tensor16x8x16_execute_k…
+      8.5           384735         60    6412.3    6400.0      6240      6656         82.3  sm80_xmma_gemm_f16f16_f16f32_f32_tn_n_tilesize32x32x64_stage6_warpsize2x2x1_tensor16x8x16_execute_k…
+      8.2           369528        110    3359.3    3360.0      3199      3552         84.9  __myl_AddCastMeanSubMulMeanAddSqrtDivMulCastMulAdd_0x65cdbf7281841e80aa6ad05ce1465105               
+      6.6           300318         60    5005.3    4992.0      4928      5088         34.5  _gemm_mha_v2_0x1d2ccdac7d87c123ffb306888dfb1611                                                     
+      4.5           201535         50    4030.7    4016.0      3904      4223         75.3  __myl_Cums_0x99d80f501f89f600139ad2ccd29f333e                                                       
+      3.7           165980         60    2766.3    2752.0      2720      2816         23.1  void at::native::vectorized_elementwise_kernel<(int)4, at::native::GeluCUDAKernelImpl(at::TensorIte…
+      2.6           119422         60    1990.4    1984.0      1952      2016         18.4  __myl_MoveReshTran_0xf7611cf47133954ec6beb7bbe6b02859                                               
+      2.6           119033         60    1983.9    1984.0      1920      2016         24.2  __myl_TranMulReshMove_0x7c9b72b882fe3741dfe525cab3de6813                                            
+      2.6           118777         60    1979.6    1984.0      1920      2016         19.9  __myl_TranReshMove_0xa7bfb2a567f968d8f1ad0d36b1b0fc82                                               
+      2.6           117595         60    1959.9    1952.0      1920      2016         24.7  __myl_TranReshMove_0xe29bc26090b5923a4d584b532c0ffdaa                                               
+      2.2           101501         50    2030.0    1984.0      1792      2368        160.7  __myl_Scat_0xac1bfeef06d9c7325adebea27c65e14f                                                       
+      2.0            91038         10    9103.8    9104.0      8960      9311        120.7  ampere_fp16_s16816gemm_fp16_64x64_ldg8_f2f_stages_64x6_tn                                           
+      2.0            90170         50    1803.4    1792.0      1760      1920         48.3  __myl_MoveReshCastSum_0xbf3bb6bfab6d7bef1ec418b642a43e6e                                            
+      1.9            86112         10    8611.2    8624.0      8480      8704         71.5  __myl_GathAddCastMeanSubMulMeanAddSqrtDivMulCastMulAdd_0x05816dd6d5cae855aa49fdc35c766f88           
+      1.8            80861         50    1617.2    1600.0      1472      1824         93.3  __myl_Sele_0xe85659a5537b70c0536c3022ddfa0a9a                                                       
+      1.7            77856         50    1557.1    1568.0      1504      1600         21.1  __myl_Sele_0x5c4fbe8ce9563d903048baa10781cb63                                                       
+      1.6            72991         50    1459.8    1471.5      1312      1568         88.4  __myl_ReshReplConcNeqCastIotaEqlSeleOr_0xa2dd71b4d91dea44a53ddf04880c442d                           
+      1.6            72287         50    1445.7    1440.0      1280      1568         93.6  __myl_SlicMaxConc_0xc9ce4963a972edea6ef2ee3866218acf                                                
+      1.4            61182         50    1223.6    1248.0      1120      1280         49.5  __myl_Repl_0xe49ad9dd89888cb341f041ec2e6742be                                                       
+      1.1            48000         10    4800.0    4752.0      4704      4928         93.0  void at::native::<unnamed>::vectorized_layer_norm_kernel<c10::Half, float, (bool)0>(int, T2, const …
+      0.7            33344         10    3334.4    3312.0      3264      3456         67.1  void cublasLt::splitKreduce_kernel<(int)32, (int)16, int, __half, __half, float, __half, (bool)0, _…
+      0.5            23040         10    2304.0    2288.0      2240      2400         50.0  __myl_CastReshGathReshAndSele_0x8d624bdeb79dc85e5bae5276a3504f1f                                    
+      0.4            19007         10    1900.7    1888.0      1887      1920         16.6  void at::native::vectorized_elementwise_kernel<(int)4, at::native::CUDAFunctor_add<c10::Half>, std:…
+
