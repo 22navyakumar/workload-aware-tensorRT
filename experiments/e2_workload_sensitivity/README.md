@@ -14,7 +14,7 @@ E2 reads the shared Torch-TensorRT sweep (`harness/sweep.py`, configs in
 | run | where | file |
 |---|---|---|
 | `hpc_a100` | NYU HPC A100-SXM4-40GB, job 29729 | `results/sweep/sweep.csv` |
-| `colab_a100` | Colab A100, replication | produced by `e2_colab.ipynb` |
+| `colab_a100` | Colab A100-SXM4-40GB, 2026-12-04, replication (same software stack) | `results/e2_workload_sensitivity/sweep_colab_a100.csv`, made by `e2_colab.ipynb` |
 
 ## Run
 
