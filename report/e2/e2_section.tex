@@ -1,0 +1,239 @@
+% E2: workload sensitivity (Fahad Tajiki). The team preamble needs graphicx, booktabs and cite.
+% Every number below is recomputed by report/e2/make_figures.py into report/e2/numbers.json.
+\providecommand{\ETwoFigDir}{figures}
+
+\section{Workload Sensitivity}
+\label{sec:e2}
+
+The project's hypothesis was that the best Torch-TensorRT setting depends on
+the request: a configuration tuned for one batch size and sequence length
+would be the wrong one for another. If that holds, a deployment has to tune
+per workload or pick a setting per request, which is the selector E4
+evaluates. If it does not, one setting tuned once is enough. E2 tests the
+hypothesis directly. We held the model, weights, precision and GPU fixed,
+timed every configuration at every input shape, and asked whether the
+fastest configuration changes from shape to shape by more than measurement
+noise.
+
+\subsection{Setup}
+All measurements use DistilBERT~\cite{sanh2019distilbert} in FP16 and the
+shared benchmark harness. The tuning grid has 12 shapes: batch sizes 1, 4, 8
+and 16 by 128, 256 and 512 tokens. Eight held-out shapes between grid points
+are used only for evaluation; E4 uses the same split. The proposal's
+1024-token column was dropped because DistilBERT has 512 position embeddings.
+Each engine is built for one static shape.
+
+Torch-TensorRT~\cite{torchtrt} converts all 127 operators in DistilBERT, so
+the default build is a single TensorRT engine and partition settings have
+nothing to change. We therefore compare configurations in three scenarios:
+the unmodified model; a GELU fallback, where GELU is forced to run in PyTorch
+once per layer (6 engines, 6 PyTorch regions at a minimum block size of 5);
+and a LayerNorm fallback, where LayerNorm runs in PyTorch twice per layer
+(7 and 7). The forced fallbacks stand in for operators a model might contain
+that TensorRT cannot convert. Within each scenario we vary the minimum block
+size, the partitioner, the optimization level and CUDA
+Graphs~\cite{gray2019cudagraphs}; eager PyTorch belongs to every scenario.
+With a rebuild control that repeats the default build, there are 17
+configurations.
+
+Each measurement keeps the GPU busy for 2~s, runs 20 warm-up requests and
+times 100 requests with CUDA events. We report the median of five such
+repeats. A configuration \emph{ties} the fastest one at a shape when the gap
+is within the larger of either configuration's spread across repeats or 1\%
+of the best median; a shape is \emph{decisive} otherwise. The rebuild control
+bounds the noise floor: two builds of the same configuration differed by
+0.25\% in median latency, and by 2.0\% at worst. All 320 successful
+configuration--shape pairs on the NYU A100 matched eager PyTorch to within
+0.02 absolute (cosine similarity at least 0.99999). The global partitioner
+with the LayerNorm fallback failed to build at all 20 shapes with a
+Torch-TensorRT error and is excluded.
+
+\subsection{The speedup depends on the workload; the winner does not}
+Fig.~\ref{fig:e2-speedup} (left) shows TensorRT with CUDA Graphs against eager
+PyTorch on the unmodified model. The speedup is $7.87\times$ at
+$1\times128$ and falls with both batch size and sequence length, to
+$1.10\times$ at $16\times512$. Small requests are limited by the CPU launching
+work, which compilation and CUDA Graphs remove; large requests keep the GPU
+busy either way, as the E3 profiling shows. CUDA Graphs alone accounts for part of the
+small-request gain: at $1\times128$ the single engine takes 0.588~ms without
+it and 0.493~ms with it.
+
+Yet the fastest configuration is the same at every shape. TensorRT with CUDA
+Graphs wins all 20 shapes, grid and held-out. Table~\ref{tab:e2-regret}
+measures what fixing one configuration costs: for each scenario, the best
+single configuration on the grid and its extra latency over the per-shape
+best. With CUDA Graphs allowed, the fixed choice is within 0.9\% of the
+per-shape best on average in every scenario.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{\ETwoFigDir/speedup_grids.pdf}
+\caption{Speedup over eager PyTorch at the 12 grid shapes, unmodified model.
+Left: Torch-TensorRT with CUDA Graphs on the NYU A100. Right: the
+whole-model HIP graph stand-in on an AMD Radeon 8060S
+(Section~\ref{sec:e2-radeon}), which captures launches but does not compile.
+Both panels share one logarithmic colour scale centred on $1\times$;
+red would mean slower than eager.}
+\label{fig:e2-speedup}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Cost of one fixed configuration on the 12 grid shapes (NYU A100).
+Extra latency is relative to the fastest configuration at each shape:
+geometric mean, then worst shape. The last column counts shapes where
+another configuration wins beyond noise.}
+\label{tab:e2-regret}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Scenario & Best fixed & Mean & Worst & Lost \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{All configurations}} \\
+Unmodified & \texttt{trt\_cudagraphs}  & 0.0\% & 0.0\%  & 0 \\
+GELU       & \texttt{gelu\_cudagraphs} & 0.1\% & 0.9\%  & 0 \\
+LayerNorm  & \texttt{ln\_cudagraphs}   & 0.9\% & 11.2\% & 1 \\
+\addlinespace
+\multicolumn{5}{@{}l}{\emph{Without CUDA Graphs}} \\
+Unmodified & \texttt{trt\_default}     & 0.4\% & 3.0\%  & 1 \\
+GELU       & \texttt{gelu\_mbs1}       & 0.6\% & 5.8\%  & 2 \\
+LayerNorm  & \texttt{ln\_mbs1}         & 1.6\% & 10.5\% & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Where the winner changes}
+The exceptions are all at the largest shapes with a forced fallback, where
+eager PyTorch beats every compiled configuration. With the LayerNorm
+fallback, eager takes 5.63~ms at $16\times512$ against 6.22~ms for the best
+compiled build and 6.26~ms for CUDA Graphs; at the held-out shape
+$16\times448$ it takes 5.21~ms against 5.44~ms. With the GELU fallback at
+$16\times512$, eager is fastest by 0.9\% (5.63 against 5.68~ms), which our
+tie rule counts as a tie. Counting every scenario at every shape, a CUDA
+Graphs configuration is fastest in 57 of 60 cases.
+
+Without CUDA Graphs, the partition settings matter more but still sit
+close together. A minimum block size of 1, which puts the most operators in
+TensorRT (13 engines and 13 PyTorch regions for LayerNorm), is the best fixed
+choice in both fallback scenarios; Table~\ref{tab:e2-regret} shows it is
+within 1.6\% of the per-shape best on average and 10.5\% at worst.
+
+\subsection{Replication on a second A100}
+A single machine leaves two questions open: whether winners separated by 1\%
+are real, and whether the CPU-bound behaviour E3 measured shows up outside a
+profiler. We reran the 12 grid shapes on a Google Colab A100-SXM4-40GB with
+the same PyTorch (2.14.1), Torch-TensorRT (2.14.0), TensorRT (11.1) and
+Transformers (5.22.2) versions. The host machine, GPU driver and Python
+version differed. All 960 expected measurements succeeded, and the same 12
+LayerNorm global-partitioner builds failed.
+
+The winners replicate. With all configurations compared, 35 of the 36
+scenario--shape cells have the same fastest configuration on both machines;
+the exception is the GELU fallback at $16\times512$, where the top two
+configurations are 0.08\% apart on Colab. With partition settings only, 22
+of 36 match exactly, because those configurations lie within about 1\% of
+each other. Under the tie rule, 71 of 72 cells agree. The one disagreement is
+the LayerNorm fallback without CUDA Graphs at $8\times512$: eager wins by 5\%
+at NYU, but eager ran 9\% slower on Colab and lost to a minimum block size
+of 1. Colab's build-to-build noise was 0.29\% (median) and 1.1\% (worst).
+
+What changed between the machines was speed, and where it changed supports
+E3's explanation. Fig.~\ref{fig:e2-colab} gives Colab's latency relative to
+NYU per configuration. Configurations whose time is GPU-bound, a single
+engine or any CUDA Graphs build, ran 1.5\% slower on Colab. Split builds
+without CUDA Graphs, which launch every kernel from the CPU across many
+boundaries, ran 7.5\% slower, and eager PyTorch 7.0\% slower. With the GPU
+model held fixed, only the CPU-bound builds slowed down. We did not record
+the host CPU models; the pattern indicates that Colab's host is slower at
+issuing launches. The practical point is that a fixed setting tuned on one
+machine carried over to another, but close calls between eager and compiled
+execution at large shapes can depend on the host CPU.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{\ETwoFigDir/colab_vs_nyu.pdf}
+\caption{Colab A100 latency relative to the NYU A100 for each configuration,
+geometric mean over the 12 grid shapes. Same GPU model and library versions;
+different host machine. The rebuild control is omitted.}
+\label{fig:e2-colab}
+\end{figure}
+
+\subsection{Cross-vendor check on an AMD Radeon GPU}
+\label{sec:e2-radeon}
+Before NVIDIA time was available, we built and validated the E2 pipeline on
+an AMD Ryzen AI Max+ 395 with its integrated Radeon 8060S GPU (PyTorch 2.10
+on ROCm). TensorRT does not run there, so the sweep used a stand-in
+that isolates the boundary mechanism: the model is captured as 1, 2, 4 or 7
+HIP graphs, or as 3 graphs alternating with 3 eager layers, and each region
+boundary costs one graph launch. The stand-in does no kernel fusion or tactic
+selection, so its speedups are not TensorRT speedups. It ran the same 12 grid
+shapes, five repeats each, and matched eager output exactly.
+
+Three results carry over to the A100 study. First, launch capture helps only
+small requests: one whole-model graph is $1.10\times$ faster than eager at
+$1\times128$ and up to $1.18\times$ at $1\times8$, but slower at large
+shapes, $0.91\times$ at $8\times512$ (Fig.~\ref{fig:e2-speedup}, right). We
+did not investigate why capture loses at large shapes on this GPU. Second,
+boundaries cost time even without PyTorch in between: at $1\times128$,
+splitting the graph into 7 regions instead of 1 raised latency from 1.84 to
+2.01~ms. Third, on this hardware the winner \emph{does} change with the
+workload: a captured graph is fastest at all three batch-1 shapes and at
+$4\times128$, and eager at 7 of the other 8, two of them ($8\times256$ and
+$16\times128$) within 0.3\%. Without compilation, launch removal is the only gain, and it
+disappears once the GPU is busy.
+
+The comparison also separates host from GPU. Eager PyTorch at $1\times128$
+took 2.02~ms on the Radeon system and 3.87~ms on the NYU A100, although the
+A100 is 29 times faster at $16\times512$ (5.63 against 163~ms). The smallest
+requests run at the speed of the host's launch path, not the GPU's. The two
+systems differ in PyTorch version and driver stack, so this is an
+illustration rather than a controlled measurement.
+
+\subsection{Would a decoder model change the answer?}
+\label{sec:e2-decoder}
+DistilBERT is an encoder: one forward pass per request over a fixed-length
+input. Generative decoders such as GPT-2~\cite{radford2019language} run in
+two phases with different bottlenecks, so our conclusion that one setting
+suffices does not transfer automatically.
+
+\emph{Prefill} processes the whole prompt in one pass and behaves like our
+encoder: we would expect the gain from compilation to shrink with prompt
+length and batch size as it did in Fig.~\ref{fig:e2-speedup}.
+\emph{Decode} generates one token per sequence per step. Each step processes
+a single new token against a key--value cache of earlier tokens, so its work
+per step is smaller than our smallest shape, and it repeats once per output
+token. For a model of DistilBERT's size, that is exactly the regime where we
+measured the largest gains, and launch overhead is paid on every one of
+hundreds of steps. Per-token latency gains from CUDA Graphs should therefore
+be at least as large as our $1\times128$ result, and they compound over a
+response. For larger models, decode becomes limited by memory bandwidth,
+reading the weights and the cache at every step~\cite{pope2023efficiently},
+and compilation removes less of that cost.
+
+Decoders would also test the parts of our design we had to simulate. The
+cache grows by one token per step, so the input shape changes continually;
+one engine per static shape no longer works, and dynamic-shape engines or
+shape buckets add a new setting whose best value plausibly depends on the
+workload. CUDA Graphs needs fixed shapes, so serving systems typically record
+one graph per batch-size bucket. Cache management~\cite{kwon2023efficient},
+sampling and rotary position embeddings are candidates for real, unforced
+fallbacks, rather than the ones we injected. Because prefill and decode stress
+the CPU and GPU differently, the best configuration could differ between the
+two phases of one request, which is the kind of workload dependence our
+hypothesis predicted and DistilBERT did not show.
+
+We therefore regard a decoder study as necessary before our conclusion is
+applied beyond encoders, but not to support it for encoders at static
+shapes. The minimal version is a model close to DistilBERT's 66~M parameters,
+such as GPT-2 small (124~M), with prefill and per-token decode latency
+measured separately across prompt lengths, output lengths and batch sizes,
+using the same tie rule. Torch-TensorRT is not the only route for this:
+NVIDIA's TensorRT-LLM~\cite{tensorrtllm} targets decoders specifically, and
+comparing the two would show how much of the gain comes from decoder-specific
+kernels.
+
+\subsection{Limitations}
+All measurements use one encoder model, FP16, and static shapes up to 512
+tokens on A100s, plus the Radeon stand-in. Every fallback was forced. E2 and
+E4 share the NYU sweep, and the Colab replication covers only the 12 grid
+shapes. The cross-machine comparisons infer CPU speed from latency patterns
+rather than from a recorded CPU model.

@@ -1,0 +1,23 @@
+% Standalone wrapper for reading the E2 section by itself.
+%   python report/e2/make_figures.py
+%   cd report/e2 && tectonic main.tex      (or: pdflatex main && bibtex main && pdflatex main && pdflatex main)
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+
+\begin{document}
+\title{When Does Graph Compilation Help?\\
+{\large E2: Workload Sensitivity}}
+\author{\IEEEauthorblockN{Fahad Tajiki}
+\IEEEauthorblockA{Efficient AI and Hardware Accelerators, New York University\\
+Experiment section, working draft}}
+\maketitle
+
+\input{e2_section}
+
+\bibliographystyle{IEEEtran}
+\bibliography{e2_refs,../e4/e4_refs}
+\end{document}
