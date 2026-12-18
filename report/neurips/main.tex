@@ -1,0 +1,496 @@
+% Final report, NeurIPS format.
+% On Overleaf: open the NeurIPS 2024 template, upload this file, refs.bib and figures/.
+% The template supplies neurips_2024.sty. Without it, the fallback below approximates the layout.
+\documentclass{article}
+
+\IfFileExists{neurips_2024.sty}{%
+  \usepackage[final]{neurips_2024}%
+}{%
+  \usepackage[letterpaper,textwidth=5.5in,textheight=9in]{geometry}
+  \usepackage{times}
+  \usepackage[numbers]{natbib}
+  \setlength{\parindent}{0pt}
+  \setlength{\parskip}{5.5pt}
+}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{microtype}
+
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.9}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+
+\newcommand{\cfg}[1]{\texttt{#1}}
+\newcommand{\x}{\times}
+
+\title{When Does Graph Compilation Help?\\
+Workload-Aware Optimization of Transformer Inference}
+
+\author{%
+  Navya Kumar \quad Fahad Tajiki \quad Demetri L\'opez \quad Tanish Vardhineni\\
+  Efficient AI and Hardware Accelerators\\
+  New York University
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Graph compilers such as Torch-TensorRT promise large inference speedups, but
+the speedup depends on how the model is partitioned and on the size of the
+request. We ask whether the best compiler setting changes with the workload,
+and whether a selector that picks a setting per request is worth building. We
+study FP16 DistilBERT on an NVIDIA A100 across 20 input shapes, 17
+configurations and three partitioning scenarios. Splitting the model into
+several engines makes a small request $3.1\x$ slower and a large one $1.14\x$
+slower. GPU traces show that the cause is the CPU launching kernels one at a
+time: a kernel is running for only 23\% of a small split request. CUDA Graphs
+remove that overhead and cut the small-request latency by 69\%. Once they are
+enabled, one fixed setting is fastest in 57 of 60 scenario and shape
+combinations, and it is within 0.54\% of the best tested choice on held-out
+shapes. Neither of our two selectors beats it. For this model, tuning once is
+enough.
+\end{abstract}
+
+\section{Introduction}
+
+Compiling a model does not always make it faster by the amount one expects.
+With default settings, Torch-TensorRT~\citep{torchtrt} makes DistilBERT
+$2.79\x$ faster than eager PyTorch on our held-out shapes. When part of the
+graph has to stay in PyTorch, the same default gives $1.74\x$ or $1.09\x$,
+depending on which operator falls back. The compiler and the model are the
+same in all three cases. What changes is how the graph is partitioned.
+
+A compiled model is a sequence of TensorRT engines and PyTorch regions. Every
+transition between them is a \emph{boundary}. Boundaries add work that does not
+scale with the input, so their cost should matter most for small requests and
+least for large ones. This suggests a hypothesis: the best compiler setting
+depends on the workload, and a deployment that serves mixed request sizes
+should choose a setting per request.
+
+We tested this hypothesis in four experiments. \textbf{E1} measures how
+partitioning settings change the graph and the latency. \textbf{E2} measures
+how speedup and the best setting change with batch size and sequence length.
+\textbf{E3} uses GPU traces to explain where the time goes. \textbf{E4} builds
+two per-workload selectors and compares them with one fixed setting.
+
+The hypothesis did not hold for this model. Our main findings are:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Boundaries are expensive for small requests ($3.1\x$ at batch 1, 128
+tokens) and cheap for large ones ($1.14\x$ at batch 16, 512 tokens).
+\item The cost is CPU launch overhead. CUDA Graphs replace 116 kernel launches
+with one and recover most of it.
+\item With CUDA Graphs available, the best setting almost never changes with
+the workload, and a fixed setting matches or beats both selectors.
+\item Two measured shapes are enough to find that setting, which cuts tuning
+cost by about a factor of six.
+\end{itemize}
+We also report a measurement problem that affected a third of our first
+runs, and the protocol change that removed it.
+
+\section{Individual Contributions}
+
+All four authors designed the study, share one benchmark harness and
+configuration file, and reviewed each other's results.
+
+\textbf{Navya Kumar (E1).} Partitioning sweep over \cfg{min\_block\_size},
+the partitioner and forced fallbacks; partition maps for every configuration;
+repository setup and the shared harness.
+
+\textbf{Fahad Tajiki (E2).} Workload sensitivity across the 20 shapes; the
+replication on a second A100; the cross-vendor check on an AMD Radeon GPU.
+
+\textbf{Demetri L\'opez (E3).} GPU profiling with PyTorch Profiler and Nsight
+Systems; the kernel-level analysis of boundary cost; the CUDA Graphs
+experiment; the team presentation.
+
+\textbf{Tanish Vardhineni (E4).} The full configuration sweep used by E2 and
+E4; diagnosis and fix of the warm-up artifact; the lookup and regression
+selectors and their evaluation; the tuning-cost analysis.
+
+\section{Problem Description}
+
+\textbf{Setting.} A model $M$ is compiled under a configuration $c$ from a
+finite set $C$, and serves requests of shape $w = (b, s)$, where $b$ is the
+batch size and $s$ the number of tokens per sequence. Let $t(c, w)$ be the
+median latency of configuration $c$ on shape $w$. A configuration fixes the
+partitioning controls (\cfg{min\_block\_size}, the partitioner, and which
+operators are forced to PyTorch), the TensorRT optimization level, and
+whether CUDA Graphs are used at run time.
+
+\textbf{Questions.} We ask three questions.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[\textbf{Q1}] How much do boundaries slow inference, and why?
+\item[\textbf{Q2}] Does $\arg\min_{c} t(c, w)$ change with $w$?
+\item[\textbf{Q3}] Is a selector $\pi: w \mapsto c$ worth building, compared
+with one fixed configuration?
+\end{enumerate}
+
+\textbf{Metric.} For a method that chooses $\pi(w)$ on a set of test shapes
+$W$, we report its \emph{regret}, the geometric-mean slowdown relative to the
+best tested configuration:
+\begin{equation}
+R(\pi) = \Bigl(\prod_{w \in W} \frac{t(\pi(w), w)}{\min_{c \in C} t(c, w)}\Bigr)^{1/|W|} - 1 .
+\label{eq:regret}
+\end{equation}
+$R = 0$ means the method chose the fastest tested configuration on every
+shape. A selector is worth building only if its regret is clearly lower than
+that of the best fixed configuration, by more than the measurement noise.
+
+\section{Related Work}
+
+\textbf{Graph compilers.} TVM~\citep{chen2018tvm} and
+TensorRT~\citep{tensorrt} compile a model graph into fused kernels ahead of
+time. Torch-TensorRT~\citep{torchtrt} applies TensorRT to the parts of a
+PyTorch~\citep{paszke2019pytorch} graph it can convert and leaves the rest in
+PyTorch, which is what creates boundaries. PyTorch~2~\citep{ansel2024pytorch2}
+uses the same capture-and-partition approach with several backends. This prior
+work reports end-to-end speedups. We isolate the cost of the partition itself.
+
+\textbf{Autotuning.} AutoTVM~\citep{chen2018autotvm} and
+Ansor~\citep{zheng2020ansor} search over low-level schedules with a learned
+cost model. Our search space is much smaller, a handful of compiler flags, and
+our question is different: whether the result of tuning has to change with
+the input shape. The framing follows the algorithm selection
+problem~\citep{rice1976algorithm}, where a selector maps problem features to
+the algorithm expected to perform best.
+
+\textbf{Launch overhead.} CUDA Graphs~\citep{gray2019cudagraphs} record a
+sequence of kernel launches and replay it with one call. They are usually
+presented as a general optimization for small kernels. We show that they also
+decide whether workload-aware selection is needed at all.
+
+\textbf{Serving.} Clipper~\citep{crankshaw2017clipper} chooses batch sizes
+and models per request, and recent work targets decoder
+inference~\citep{pope2023efficiently,kwon2023efficient}. We study one encoder
+with static shapes.
+
+\textbf{Measurement.} Small timing differences are easy to get
+wrong~\citep{georges2007statistically,mytkowicz2009wrong}; our warm-up
+artifact (Section~\ref{sec:method}) is one more example.
+
+\section{Method}
+\label{sec:method}
+
+\textbf{Platform and model.} All main results come from one NVIDIA
+A100-SXM4-40GB on the NYU HPC cluster, with PyTorch~2.14.1 (CUDA~13.0),
+Torch-TensorRT~2.14.0 and TensorRT~11.1.0. The model is
+\cfg{distilbert-base-uncased}~\citep{sanh2019distilbert} in FP16 with static
+input shapes. Its lowered graph has 127 operators.
+
+\textbf{Why DistilBERT.} We chose it for three reasons. Every one of its
+operators converts to TensorRT, so the unmodified model gives a clean
+single-engine baseline and each boundary we study is one we introduced on
+purpose. It is small enough that 17 configurations on 20 shapes with five
+repeats fit in our cluster allocation, where longer compile jobs were
+cancelled. And an encoder runs one forward pass per request on a fixed-length
+input, so latency per request is well defined. Section~\ref{sec:limits} gives our estimates for a decoder.
+
+\textbf{Workloads.} The tuning grid has 12 shapes: batch sizes 1, 4, 8 and 16
+with 128, 256 and 512 tokens. Eight further shapes off the grid, from
+$1\x384$ to $16\x448$, are held out and used only for evaluation.
+
+\textbf{Scenarios.} Every operator in DistilBERT has a TensorRT converter, so
+the unmodified model compiles to a single engine with no boundaries. To study
+boundaries we force an operator back to PyTorch. This gives three scenarios:
+\cfg{natural} (1 engine, 0 PyTorch regions), \cfg{break\_gelu} (6 engines, 6
+PyTorch regions) and \cfg{break\_layernorm} (7 to 13 of each). The forced
+fallbacks are artificial for this model. They stand in for models that contain
+operators TensorRT cannot convert.
+
+\textbf{Configurations.} We sweep 17 configurations: eager PyTorch, the
+default for each scenario, and variants that change \cfg{min\_block\_size},
+the partitioner, the optimization level and CUDA Graphs. One configuration
+(\cfg{ln\_global}) fails to build in this Torch-TensorRT version and is
+excluded.
+
+\textbf{Timing protocol.} Each measurement runs the engine under load for
+2~s, then 20 warm-up requests, then 100 timed requests using CUDA events. We
+repeat this five times and report the median of the five medians. Outputs are
+checked against FP16 eager PyTorch; cosine similarity is above 0.99999 in
+every successful run.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[t]{0.42\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/fig_warmup.pdf}
+\caption{Timing repeats relative to the fastest repeat of the same run,
+before and after adding the 2~s settling period.}
+\label{fig:warmup}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.44\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/latency_vs_boundaries.png}
+\caption{E1: latency against the number of TensorRT/PyTorch boundaries at
+$1\x128$, for 21 builds.}
+\label{fig:e1}
+\end{minipage}
+\end{figure}
+
+\textbf{The warm-up artifact.} Our first sweep used only the 20 warm-up
+requests. For an engine that answers in 0.5~ms, that is about 10~ms of GPU
+work. Compilation is CPU work, so the GPU had been idle while the engine was
+built. Repeats of the same engine on the same input then
+disagreed: in 28 of 79 runs the slowest repeat was 20 to 25\% slower than the
+fastest (Figure~\ref{fig:warmup}). One run measured 0.707, 0.707 and
+0.588~ms. Only the fast, GPU-bound builds were affected, which would have
+biased every comparison against them. With the 2~s settling period, the
+largest spread among 320 runs is 5.8\% and the median is 0.67\%. Building the
+same configuration twice changes latency by 0.32\%. We therefore treat
+differences below about 1\% as noise. All results below use the corrected
+protocol.
+
+\textbf{Selectors (E4).} We compare four ways of choosing a configuration.
+\emph{Default} always uses the compiler default. \emph{Fixed} uses the single
+configuration with the lowest geometric-mean slowdown on the tuning grid.
+\emph{Lookup} copies the best configuration of the nearest grid shape in
+$(\log_2 b, \log_2 s)$. \emph{Regression} fits, for each configuration, the
+latency model $t \approx \theta_0 + \theta_1 b + \theta_2 bs + \theta_3 bs^2$
+by non-negative least squares~\citep{lawson1995solving} on relative error, and
+picks the lowest prediction. The four terms stand for fixed overhead,
+per-sequence cost, per-token cost and attention.
+
+\textbf{Profiling (E3).} We trace ten requests per configuration with PyTorch
+Profiler and with Nsight Systems, in processes separate from the latency
+runs, and match each kernel to its host launch call by CUDA correlation ID.
+
+\section{Experiment Results}
+
+\subsection{E1: boundaries and latency}
+
+Without forced fallbacks, \cfg{min\_block\_size} has no effect: every value
+from 1 to 20 builds the same single engine at 0.58 to 0.60~ms, against
+3.84~ms for eager PyTorch. Forcing GELU to PyTorch creates 11 to 12
+boundaries and raises latency to about 1.85~ms. Forcing attention gives the
+same partition structure but 2.46~ms, and forcing LayerNorm gives 13 to 25
+boundaries and 2.87 to 3.21~ms (Figure~\ref{fig:e1}). Across the 21 builds
+that succeeded, boundary count and latency have a Spearman correlation of
+0.93.
+
+Boundary count is not the whole story. With LayerNorm forced out,
+\cfg{min\_block\_size}~5 gives 13 boundaries and 3.05~ms, while
+\cfg{min\_block\_size}~1 gives 25 boundaries and 2.87~ms. The first setting
+also pushes the small feed-forward segments to PyTorch, 37 operators instead
+of 13, and the extra PyTorch work outweighs the saved boundaries.
+
+\subsection{E3: where the time goes}
+
+\begin{table}[t]
+\centering
+\caption{E3: median latency with profiling off, and the share of the traced
+request during which a GPU kernel is running.}
+\label{tab:e3}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Shape & Configuration & Latency (ms) & Kernels & GPU busy \\
+\midrule
+$1\x128$ & One engine & 0.583 & 68 & -- \\
+         & GELU forced to PyTorch & 1.808 & 116 & 23\% \\
+         & GELU forced, CUDA Graphs & 0.560 & 116 & -- \\
+\addlinespace
+$16\x512$ & One engine & 5.271 & 68 & $\approx$90\% \\
+          & GELU forced to PyTorch & 6.013 & 115 & $\approx$90\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:e3} compares the single engine with the GELU split in matched
+runs. At $1\x128$ the split takes $3.10\x$ as long. The trace shows that the
+GPU is not doing more work: a kernel is running for only 23\% of the request.
+The median time between kernels is 1.852~ms, of which 1.423~ms is the GPU
+waiting for the CPU to enter the next launch call, against 0.002~ms for the
+single engine (Figure~\ref{fig:e3}a). At $16\x512$ the split adds 14.1\%. Each
+kernel now runs long enough that the CPU has the next launch ready, and a
+kernel is running for about 90\% of the request in both builds.
+
+Enabling CUDA Graphs on the same split replaces 116 launches per request with
+one. The summed gap between kernels falls from 2.001 to 0.006~ms
+(Figure~\ref{fig:e3}b), and latency with profiling off falls from 1.807 to
+0.560~ms, a 69\% reduction. The partition is unchanged, so the small-request
+penalty comes from how the work is submitted, not from the work itself.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[t]{0.45\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/kernel_timelines.pdf}
+\caption{E3: GPU activity at $1\x128$ for (a) the single engine and the GELU
+split, and (b) the split without and with CUDA Graphs.}
+\label{fig:e3}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.41\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/fig_regret.pdf}
+\caption{E4: regret on the eight held-out shapes for the three methods that
+use tuning data.}
+\label{fig:regret}
+\end{minipage}
+\end{figure}
+
+\subsection{E2: the speedup depends on the workload, the best setting does not}
+
+\begin{table}[t]
+\centering
+\caption{E2: speedup of TensorRT with CUDA Graphs over eager PyTorch on the
+unmodified model, by batch size and tokens per sequence.}
+\label{tab:e2}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Batch & 128 tokens & 256 tokens & 512 tokens \\
+\midrule
+1  & $7.87\x$ & $6.14\x$ & $4.76\x$ \\
+4  & $5.15\x$ & $3.59\x$ & $2.07\x$ \\
+8  & $3.78\x$ & $2.36\x$ & $1.23\x$ \\
+16 & $2.52\x$ & $1.37\x$ & $1.10\x$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The benefit of compilation shrinks steadily as the request grows, from
+$7.87\x$ at $1\x128$ to $1.10\x$ at $16\x512$ (Table~\ref{tab:e2}). Large
+requests are bound by GPU compute, which compilation barely changes.
+
+The best configuration is much more stable than the speedup. On the
+unmodified model, TensorRT with CUDA Graphs is fastest on all 20 shapes.
+Across the three scenarios, a CUDA Graphs configuration is fastest in 57 of
+60 scenario and shape combinations. The three exceptions are all large
+requests with a forced fallback, where eager PyTorch wins: GELU at $16\x512$
+(5.63 against 5.68~ms), LayerNorm at $16\x448$ (5.21 against 5.44~ms) and
+LayerNorm at $16\x512$ (5.63 against 6.22~ms).
+
+\textbf{Replication.} We repeated the grid sweep on a second A100 provided by
+Google Colab, with the same software versions and partitions. With all
+configurations compared, the fastest one matches the NYU result in 35 of 36
+scenario and shape cells, and the LayerNorm crossover at $16\x512$ appears on
+both machines (5.74 against 6.34~ms on Colab). GPU-bound configurations are
+1.5\% slower on Colab, while split configurations without CUDA Graphs are
+7.5\% slower and eager PyTorch 7.0\% slower. The gap is larger exactly where
+the CPU does more of the work, which fits the explanation from E3.
+
+\textbf{A different GPU.} We also ran the 12 grid shapes on an AMD Radeon
+8060S (Ryzen AI Max+ 395, PyTorch 2.10 on ROCm). TensorRT does not run there,
+so this is a check of the launch mechanism only: the model is captured as one
+or more HIP graphs, with no kernel fusion. Capturing the whole model as one
+graph is $1.10\x$ faster than eager PyTorch at $1\x128$ and slower at large
+shapes ($0.91\x$ at $8\x512$). Splitting the capture into seven regions
+raises latency at $1\x128$ from 1.84 to 2.01~ms. So launch overhead matters
+for small requests on a second vendor's GPU as well. Unlike on the A100, the
+fastest option here does change with the shape: capture wins at the four
+smallest shapes and eager PyTorch at seven of the other eight. Without
+compilation, removing launches is the only gain, and it disappears once the
+GPU is busy.
+
+\subsection{E4: is a selector worth building?}
+
+\begin{table}[t]
+\centering
+\caption{E4: regret $R$ from Eq.~\eqref{eq:regret} on the eight held-out
+shapes, with geometric-mean speedup over eager PyTorch in parentheses.}
+\label{tab:e4}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & \cfg{natural} & \cfg{break\_gelu} & \cfg{break\_layernorm} \\
+\midrule
+Default Torch-TensorRT & 10.97\% ($2.79\x$) & 61.26\% ($1.74\x$) & 132.75\% ($1.09\x$) \\
+Fixed (tuned once)     & 0.00\% ($3.10\x$)  & 0.00\% ($2.81\x$)  & 0.54\% ($2.52\x$) \\
+Lookup selector        & 0.00\% ($3.10\x$)  & 3.19\% ($2.72\x$)  & 1.44\% ($2.50\x$) \\
+Regression selector    & 1.55\% ($3.05\x$)  & 0.53\% ($2.79\x$)  & 0.00\% ($2.54\x$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:e4} and Figure~\ref{fig:regret} give the held-out results. The
+compiler default is far from the best choice once the graph is split. The
+fixed configuration, which in every scenario is the CUDA Graphs variant, has
+zero regret on two scenarios and 0.54\% on the third. It is the fastest
+tested configuration in 23 of the 24 held-out cases. Its one miss is
+LayerNorm at $16\x448$, where eager PyTorch is 4.4\% faster.
+
+Neither selector improves on it overall. Regression chooses eager PyTorch at
+that one shape and reaches zero regret on \cfg{break\_layernorm}, but it
+loses 1.55\% on \cfg{natural}, where one wrong choice costs 13\% at a single
+shape. Lookup fails in a different way: in \cfg{break\_gelu} it
+copies eager PyTorch from the nearest grid shape onto $12\x384$, which costs
+23\% at that shape. The selectors chose eager PyTorch seven times in total and
+were right twice. Since the best possible choice is at most 0.54\% ahead of
+the fixed configuration, and our noise floor is about 1\%, no selector could
+have gained a measurable amount.
+
+\textbf{Tuning cost.} Measuring every configuration on the full grid costs
+16.6, 30.1 and 33.3 GPU-minutes for the three scenarios. Much less is needed. We evaluated all 66 pairs of grid shapes: every
+pair selects the same fixed configuration in \cfg{natural} and
+\cfg{break\_gelu}, and 65 of 66 do in \cfg{break\_layernorm}. The pair that
+fails is $8\x512$ with $16\x512$, the two largest shapes, where eager PyTorch
+looks best and is then applied everywhere. Two shapes that include a small
+one are therefore enough, at 2.7, 5.1 and 5.5 GPU-minutes. On the unmodified
+model the tuned configuration saves 0.12~ms per request over the default, so
+two-shape tuning pays for itself after about 1.4 million requests. With a
+forced fallback the saving is larger and the break-even is 0.43 and 0.19
+million requests.
+
+\subsection{Estimates beyond the tested setup}
+\label{sec:limits}
+
+The measurements above let us estimate two cases that come up naturally.
+The numbers in this subsection are estimates derived from Tables~\ref{tab:e3}
+to~\ref{tab:e4} and the sweep, and are marked as such.
+
+\textbf{A lighter normalization.} RMSNorm does less work per call than
+LayerNorm but sits at the same 13 positions in the model, so forcing it to
+PyTorch would give the same partition: up to 13 PyTorch regions and 25
+boundaries. At $1\x128$ latency is set by launches, not by kernel work, so
+we estimate about 2.8 to 3.0~ms without CUDA Graphs, the same as LayerNorm
+(2.89 to 3.03~ms measured), and about 0.6~ms with them (0.60~ms measured for
+LayerNorm). At $16\x512$, where kernel work dominates, the lighter operator
+should land between the GELU split and the LayerNorm split, an estimated 5.7
+to 6.3~ms against 5.63~ms for eager PyTorch. A lighter operator therefore
+changes little for small requests and moves the large-request crossover
+closer to a tie.
+
+\textbf{A decoder.} A decoder runs a prefill pass over the prompt and then
+one small step per generated token. Prefill behaves like our encoder, so we
+expect its speedup to fall with prompt length and batch size as in
+Table~\ref{tab:e2}. Each decode step does less work than our smallest shape
+and repeats once per token. For a model of DistilBERT's size we therefore
+estimate a split penalty of at least the $3.1\x$ we measured at $1\x128$,
+and a reduction from CUDA Graphs of at least 69\%, paid on every step. The
+growing key--value cache changes the input shape at each step, so a decoder
+would need one recorded graph per shape bucket, which adds a setting that may
+depend on the workload.
+
+\textbf{Scope.} TensorRT results come from the A100 on two machines, and the
+Radeon check uses a different runtime. We used FP16, static shapes and one
+request at a time, and the fallbacks are forced.
+
+\section{Conclusion}
+
+We set out to build a workload-aware selector for compiler settings and found
+that this model does not need one. Boundaries between TensorRT and PyTorch are
+costly for small requests because the CPU launches kernels one at a time
+while the GPU waits. CUDA Graphs remove most of that cost. With them, a single
+configuration is fastest in 57 of 60 cases and within 0.54\% of the best
+choice on unseen shapes, and it can be found by measuring two shapes. The
+practical advice is short: if a fallback splits the model, enable CUDA Graphs
+before tuning anything else, tune once on a small and a large shape, and
+benchmark eager PyTorch for the largest requests. Our estimates suggest the same advice extends to lighter fallback operators
+and to the decode steps of a small decoder.
+
+\textbf{Code and data.} \url{https://github.com/22navyakumar/workload-aware-tensorRT}
+
+{\small
+\bibliographystyle{plainnat}
+\bibliography{refs}
+}
+
+\end{document}
