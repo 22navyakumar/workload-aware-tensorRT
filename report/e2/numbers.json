@@ -1,0 +1,212 @@
+{
+ "a100_speedup": {
+  "1x128": 7.87,
+  "1x256": 6.14,
+  "1x512": 4.76,
+  "4x128": 5.15,
+  "4x256": 3.59,
+  "4x512": 2.07,
+  "8x128": 3.78,
+  "8x256": 2.36,
+  "8x512": 1.23,
+  "16x128": 2.52,
+  "16x256": 1.37,
+  "16x512": 1.1
+ },
+ "natural_winner_all_20": {
+  "trt_cudagraphs": 20
+ },
+ "cg_vs_default_1x128_ms": [
+  0.588,
+  0.493
+ ],
+ "eager_wins_nyu_20_shapes": [
+  {
+   "scenario": "gelu",
+   "shape": "16x512",
+   "eager_ms": 5.63,
+   "best_compiled_ms": 5.68
+  },
+  {
+   "scenario": "ln",
+   "shape": "16x448",
+   "eager_ms": 5.21,
+   "best_compiled_ms": 5.44
+  },
+  {
+   "scenario": "ln",
+   "shape": "16x512",
+   "eager_ms": 5.63,
+   "best_compiled_ms": 6.22
+  }
+ ],
+ "ln_16x512_nyu_ms": {
+  "eager": 5.63,
+  "ln_cudagraphs": 6.26
+ },
+ "ln_16x512_colab_ms": {
+  "eager": 5.74,
+  "ln_cudagraphs": 6.34
+ },
+ "radeon_speedup_graph_r1": {
+  "1x128": 1.1,
+  "1x256": 1.09,
+  "1x512": 1.02,
+  "4x128": 1.08,
+  "4x256": 0.98,
+  "4x512": 0.98,
+  "8x128": 0.97,
+  "8x256": 0.92,
+  "8x512": 0.91,
+  "16x128": 0.98,
+  "16x256": 0.96,
+  "16x512": 0.93
+ },
+ "radeon_best_graph_speedup_range": [
+  0.91,
+  1.14
+ ],
+ "radeon_winner": {
+  "1x128": "graph_r1",
+  "1x256": "graph_r2",
+  "1x512": "graph_r1",
+  "4x128": "graph_r1",
+  "4x256": "eager",
+  "4x512": "eager",
+  "8x128": "eager",
+  "8x256": "graph_r2",
+  "8x512": "eager",
+  "16x128": "eager",
+  "16x256": "eager",
+  "16x512": "eager"
+ },
+ "eager_ms_1x128": {
+  "nyu_a100": 3.87,
+  "colab_a100": 3.78,
+  "radeon": 2.02
+ },
+ "eager_ms_16x512": {
+  "nyu_a100": 5.63,
+  "radeon": 163.12
+ },
+ "radeon_r1_vs_r7_1x128_ms": [
+  1.84,
+  2.01
+ ],
+ "colab_over_nyu_pct": {
+  "gelu_cudagraphs": 1.4,
+  "trt_opt1": 1.5,
+  "trt_opt5": 1.5,
+  "trt_cudagraphs": 1.5,
+  "ln_cudagraphs": 1.5,
+  "trt_default": 1.6,
+  "gelu_global": 6.2,
+  "gelu_mbs22": 6.4,
+  "eager": 7.0,
+  "gelu_mbs5": 7.1,
+  "ln_mbs20": 7.2,
+  "gelu_mbs1": 7.9,
+  "ln_mbs5": 8.0,
+  "ln_mbs10": 8.0,
+  "ln_mbs1": 9.4
+ },
+ "colab_over_nyu_group_pct": {
+  "gpu_bound": 1.5,
+  "cpu_bound_split_no_graphs": 7.5,
+  "eager": 7.0
+ },
+ "exact_match_all": "35/36",
+ "exact_match_no_cudagraphs": "22/36",
+ "regret": {
+  "break_gelu/all": {
+   "cells": 12,
+   "decisive_cells": 11,
+   "tied_cells": 1,
+   "distinct_decisive_winners": [
+    "gelu_cudagraphs"
+   ],
+   "best_fixed_config": "gelu_cudagraphs",
+   "best_fixed_geomean_slowdown": 1.0008,
+   "best_fixed_max_slowdown": 1.0091,
+   "cells_where_selection_beats_best_fixed": 0,
+   "best_setting_varies": false
+  },
+  "break_gelu/no_cudagraphs": {
+   "cells": 12,
+   "decisive_cells": 4,
+   "tied_cells": 8,
+   "distinct_decisive_winners": [
+    "eager",
+    "gelu_mbs1",
+    "gelu_mbs5"
+   ],
+   "best_fixed_config": "gelu_mbs1",
+   "best_fixed_geomean_slowdown": 1.0064,
+   "best_fixed_max_slowdown": 1.0584,
+   "cells_where_selection_beats_best_fixed": 2,
+   "best_setting_varies": true
+  },
+  "break_layernorm/all": {
+   "cells": 12,
+   "decisive_cells": 12,
+   "tied_cells": 0,
+   "distinct_decisive_winners": [
+    "eager",
+    "ln_cudagraphs"
+   ],
+   "best_fixed_config": "ln_cudagraphs",
+   "best_fixed_geomean_slowdown": 1.0089,
+   "best_fixed_max_slowdown": 1.1122,
+   "cells_where_selection_beats_best_fixed": 1,
+   "best_setting_varies": true
+  },
+  "break_layernorm/no_cudagraphs": {
+   "cells": 12,
+   "decisive_cells": 7,
+   "tied_cells": 5,
+   "distinct_decisive_winners": [
+    "eager",
+    "ln_mbs1",
+    "ln_mbs5"
+   ],
+   "best_fixed_config": "ln_mbs1",
+   "best_fixed_geomean_slowdown": 1.0158,
+   "best_fixed_max_slowdown": 1.1048,
+   "cells_where_selection_beats_best_fixed": 3,
+   "best_setting_varies": true
+  },
+  "natural/all": {
+   "cells": 12,
+   "decisive_cells": 12,
+   "tied_cells": 0,
+   "distinct_decisive_winners": [
+    "trt_cudagraphs"
+   ],
+   "best_fixed_config": "trt_cudagraphs",
+   "best_fixed_geomean_slowdown": 1.0,
+   "best_fixed_max_slowdown": 1.0,
+   "cells_where_selection_beats_best_fixed": 0,
+   "best_setting_varies": false
+  },
+  "natural/no_cudagraphs": {
+   "cells": 12,
+   "decisive_cells": 4,
+   "tied_cells": 8,
+   "distinct_decisive_winners": [
+    "trt_default",
+    "trt_opt5"
+   ],
+   "best_fixed_config": "trt_default",
+   "best_fixed_geomean_slowdown": 1.0036,
+   "best_fixed_max_slowdown": 1.0296,
+   "cells_where_selection_beats_best_fixed": 1,
+   "best_setting_varies": true
+  }
+ },
+ "build_noise_nyu": {
+  "config": "trt_default_rebuild",
+  "cells": 12,
+  "median_gap_pct": 0.24998580603033949,
+  "max_gap_pct": 2.015733446685153
+ }
+}
